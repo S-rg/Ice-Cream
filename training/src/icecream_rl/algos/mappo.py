@@ -20,7 +20,7 @@ from icecream import (
     RuleConfig,
     __version__ as icecream_ver,
 )
-from icecream_rl.algos.base import CheckpointManifest, Trainer
+from icecream_rl.algos.base import CheckpointManifest, Trainer, check_flat_obs_version
 from icecream_rl.algos.league_onpolicy import OnPolicyLeagueMixin
 from icecream_rl.algos.recurrent import (
     _rows,
@@ -263,23 +263,14 @@ class MAPPOTrainer(OnPolicyLeagueMixin, Trainer):
         mismatch against the environment's legal masks, so the model config must
         carry the same ``num_players`` and ``max_slots`` as the rules.
         """
-        expected = self.env.batch_game.layout.total_actions
+        from icecream_rl.algos.seat_base import action_space_mismatch
+
         models = [self.model] if self.shared_policy else self.models
         for p, m in enumerate(models):
-            layout = getattr(m, "layout", None)
-            if layout is None:
-                continue
-            if layout.total_actions != expected:
+            err = action_space_mismatch(m, self.rules)
+            if err is not None:
                 label = "shared policy" if self.shared_policy else f"player {p} policy"
-                raise ValueError(
-                    f"{label} was built with an action space of "
-                    f"{layout.total_actions} actions (num_players="
-                    f"{layout.num_players}, max_slots={layout.max_slots}) but the "
-                    f"ruleset needs {expected} (num_players="
-                    f"{self.rules.num_players}, max_slots={self.rules.max_slots}). "
-                    "Set num_players and max_slots in the model config to match "
-                    "the rules block."
-                )
+                raise ValueError(f"{label}: {err}")
 
     def _init_recurrent_states(self) -> None:
         """Initialize independent recurrent states for each player seat."""
@@ -387,6 +378,8 @@ class MAPPOTrainer(OnPolicyLeagueMixin, Trainer):
                     if has_rec and out.state is not None:
                         for i in range(self.num_envs):
                             seat = curr_seats[i]
+                            if self._controllers[i][seat] is not None:
+                                continue  # an opponent moves; the learner's memory stays put
                             old_h_states[i] = acting_h[i].cpu().numpy()
                             self.recurrent_states[seat][i] = out.state[i]
 
@@ -419,6 +412,8 @@ class MAPPOTrainer(OnPolicyLeagueMixin, Trainer):
 
                         if self.recurrent_states[p] is not None and p_out.state is not None:
                             for idx_in_sub, env_idx in enumerate(p_env_indices):
+                                if self._controllers[env_idx][p] is not None:
+                                    continue  # an opponent moves; the learner's memory stays put
                                 old_h_states[env_idx] = p_h[idx_in_sub].cpu().numpy()
                                 self.recurrent_states[p][env_idx] = p_out.state[idx_in_sub]
 
@@ -933,6 +928,7 @@ class MAPPOTrainer(OnPolicyLeagueMixin, Trainer):
         """
         ckpt = torch.load(path, map_location=self.device)
         manifest = ckpt["manifest"]
+        check_flat_obs_version(manifest)
         if manifest["action_layout_version"] != ACTION_LAYOUT_VERSION:
             raise ValueError("Mismatched ACTION_LAYOUT_VERSION in checkpoint")
         if manifest["infoset_schema_version"] != INFOSET_SCHEMA_VERSION:

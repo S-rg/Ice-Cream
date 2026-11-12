@@ -87,6 +87,7 @@ class MultiSeatCollector:
         lineup_fn: Optional[Callable[[int], list[Any]]] = None,
         on_episode_end: Optional[Callable[[int, list[Any], np.ndarray], None]] = None,
         record_actions: bool = False,
+        on_events: Optional[Callable[[int, list[Any]], None]] = None,
     ) -> None:
         self.rules = rules
         self.num_envs = num_envs
@@ -107,6 +108,9 @@ class MultiSeatCollector:
         self.lineup_fn = lineup_fn
         # on_episode_end(env, controllers, scores) when a game finishes.
         self.on_episode_end = on_episode_end
+        # on_events(env, events) after every step, for callers that keep their
+        # own per-seat players outside self.controllers (e.g. imitation teachers).
+        self.on_events = on_events
         # With record_actions, the seed and (seat, action) list of each game in
         # progress, enough to replay it (icecream.replay); read them in on_episode_end.
         self.record_actions = record_actions
@@ -257,6 +261,8 @@ class MultiSeatCollector:
                 if learner_index(ctrl) is None:
                     for ev in res.events[i]:
                         ctrl.observe(ev)
+            if self.on_events is not None:
+                self.on_events(i, res.events[i])
             if not res.dones[i]:
                 continue
             scores = res.returns[i]

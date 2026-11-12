@@ -3,7 +3,8 @@ name: mappo_hparam_sweep
 base_config:
   name: mappo_candidate
   rules:
-    num_players: 2
+    num_players: 4
+    blind_match: false     # skip match windows for seats that know no matching card
     max_slots: 4
     powers_enabled: true
     matching_enabled: true

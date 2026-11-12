@@ -27,6 +27,7 @@ class SlotTransformerGRU(PolicyNet):
     """Reference neural architecture combining set-reasoning slot transformer with GRU memory."""
 
     obs_view = "tokens"
+    dynamic_action_space = True
 
     def __init__(
         self,
@@ -84,18 +85,9 @@ class SlotTransformerGRU(PolicyNet):
     ) -> torch.Tensor:
         return torch.zeros((batch_size, self.d_rnn), dtype=torch.float32, device=device)
 
-    def forward(
-        self,
-        obs: TokensBatch,
-        state: Optional[torch.Tensor],
-        mask: torch.Tensor,
-        privileged: Optional[torch.Tensor] = None,
-    ) -> PolicyOutput:
+    def encoder_step(self, obs: TokensBatch) -> tuple[torch.Tensor, torch.Tensor]:
+        """Encode tokens -> (global summary [B, d], slot features [B, P, S, d])."""
         B, P, S = obs.slot_rank.shape
-        device = obs.slot_rank.device
-
-        if state is None:
-            state = self.initial_state(B, device=device)
 
         # 1. Slot tokens: [B, P*S, d]
         slot_tok = (
@@ -124,8 +116,22 @@ class SlotTransformerGRU(PolicyNet):
             pad_mask = pad_mask[:, : seq.shape[1]]
 
         enc_out = self.encoder(seq, src_key_padding_mask=pad_mask)
-        g_out = enc_out[:, 0]
-        slot_h = enc_out[:, 1:].view(B, P, S, -1)
+        return enc_out[:, 0], enc_out[:, 1:].view(B, P, S, -1)
+
+    def forward(
+        self,
+        obs: TokensBatch,
+        state: Optional[torch.Tensor],
+        mask: torch.Tensor,
+        privileged: Optional[torch.Tensor] = None,
+    ) -> PolicyOutput:
+        B, P, S = obs.slot_rank.shape
+        device = obs.slot_rank.device
+
+        if state is None:
+            state = self.initial_state(B, device=device)
+
+        g_out, slot_h = self.encoder_step(obs)
 
         # 3. Recurrent update
         h = self.gru(g_out, state)

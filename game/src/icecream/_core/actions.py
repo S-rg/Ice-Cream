@@ -161,7 +161,9 @@ def legal_mask(state: GameState, rules: RuleConfig, layout: ActionLayout) -> np.
     elif phase == Phase.REACT:
         mask[layout.encode_pass()] = True
         for slot in range(s):
-            if state.grids[curr, slot] != EMPTY:
+            if state.grids[curr, slot] == EMPTY:
+                continue
+            if rules.blind_match or state.known[curr, curr, slot] == state.last_discard:
                 mask[layout.encode_match(slot)] = True
 
     return mask

@@ -114,7 +114,7 @@ def _capture_frame(
             c = st.grids[p, slot]
             if c != EMPTY:
                 total += float(card_value(c))
-        actual_scores.append(total)
+        actual_scores.append(total + float(st.penalty_points[p]))
 
     # Expected scores per viewer perspective
     expected_scores: list[list[float]] = []
@@ -217,6 +217,8 @@ class SavedGame:
                 "penalty_enabled": self.rules.penalty_enabled,
                 "stop_enabled": self.rules.stop_enabled,
                 "max_turns": self.rules.max_turns,
+                # Written only off its default, so existing saves are unchanged.
+                **({} if self.rules.blind_match else {"blind_match": False}),
                 "rule_hash": self.rules.rule_hash(),
             },
             "seed": self.seed,
@@ -240,6 +242,7 @@ class SavedGame:
             "penalty_enabled",
             "stop_enabled",
             "max_turns",
+            "blind_match",
         }
         cfg_kwargs = {k: v for k, v in rules_dict.items() if k in valid_fields}
         rules = RuleConfig(**cfg_kwargs)
@@ -348,7 +351,10 @@ def record_game(
         )
 
     scores = [float(s) for s in game.returns()]
-    winner = int(np.argmin(scores))
+    from icecream.referee import winning_seats
+
+    winners = winning_seats(scores)
+    winner = winners[0]
 
     metadata = {
         "title": title,
@@ -357,6 +363,7 @@ def record_game(
         "num_players": rules.num_players,
         "player_names": player_names,
         "winner": winner,
+        "winners": winners,
         "winner_name": player_names[winner],
         "scores": scores,
         "total_turns": game.state.turn if game.state else 0,

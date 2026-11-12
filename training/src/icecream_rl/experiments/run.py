@@ -154,7 +154,7 @@ def handle_eval(args: argparse.Namespace) -> None:
         )
         res = arena.play(agents[name_a], agents[name_b], name_a=name_a, name_b=name_b)
         print("\n--- Match Results ---")
-        print(f"Total Games Played: {res.n_games}")
+        print(f"Total Games Played: {res.n_games} ({res.n_deals} deals; wins and draws count deals)")
         print(f"{name_a} Wins: {res.a_wins} ({res.a_winrate * 100:.1f}%)")
         print(f"{name_b} Wins: {res.b_wins} ({(1.0 - res.a_winrate) * 100:.1f}%)")
         print(f"Draws: {res.draws}")
@@ -350,8 +350,8 @@ def handle_inspect(args: argparse.Namespace) -> None:
 
 def _add_match_arguments(p: argparse.ArgumentParser, games_default: int) -> None:
     p.add_argument(
-        "--suite", type=str, default="core2p", choices=list_benchmark_suites(),
-        help="Benchmark ruleset (default: core2p)",
+        "--suite", type=str, default="core4p", choices=list_benchmark_suites(),
+        help="Benchmark ruleset (default: core4p)",
     )
     p.add_argument(
         "--rules-from", type=str, default=None, metavar="CONFIG",

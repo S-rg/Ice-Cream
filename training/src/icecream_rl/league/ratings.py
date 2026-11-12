@@ -107,9 +107,17 @@ class PlackettLuceRatings:
         sig2 = [r.sigma**2 + (0.0 if r.fixed else self.tau**2) for r in rs]
         n = len(members)
         c = math.sqrt(sum(s2 + self.beta**2 for s2 in sig2))
-        e = [math.exp(m / c) for m in mus]
-        # sum_q: over everyone who finished at q's rank or worse.
-        sum_q = [sum(e[i] for i in range(n) if ranks[i] >= ranks[q]) for q in range(n)]
+        # Work in log space: x = mu / c, and log_sum_q[q] is the log-sum-exp of
+        # x over everyone who finished at q's rank or worse. Each probability
+        # p = exp(x_i - log_sum_q[q]) then stays in (0, 1] for any ratings,
+        # where exp(mu / c) itself can overflow, or underflow to a zero sum.
+        x = [m / c for m in mus]
+
+        def _lse(vals: list[float]) -> float:
+            top = max(vals)
+            return top + math.log(sum(math.exp(v - top) for v in vals))
+
+        log_sum_q = [_lse([x[i] for i in range(n) if ranks[i] >= ranks[q]]) for q in range(n)]
         a = [sum(1 for i in range(n) if ranks[i] == ranks[q]) for q in range(n)]
 
         new: list[tuple[float, float]] = []
@@ -119,7 +127,7 @@ class PlackettLuceRatings:
             for q in range(n):
                 if ranks[q] > ranks[i]:
                     continue
-                p = e[i] / sum_q[q]
+                p = math.exp(x[i] - log_sum_q[q])
                 omega += ((1.0 - p) if q == i else -p) / a[q]
                 delta += p * (1.0 - p) / a[q]
             gamma = math.sqrt(sig2[i]) / c

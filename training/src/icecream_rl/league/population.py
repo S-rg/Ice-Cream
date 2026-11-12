@@ -216,7 +216,16 @@ class _CopyPolicy:
     def __init__(self, learner: Learner, rules: RuleConfig) -> None:
         self.learner = learner
         self.rules = rules
+        # One recurrent state per (env, seat): the copy is a single agent, but
+        # it plays many games at once and must not carry one game's memory
+        # into another.
+        self._h: dict[tuple[int, int], Any] = {}
         self.refresh()
+
+    def forget(self, env: int) -> None:
+        """A new game started in ``env``: drop the memories of the old one."""
+        for key in [k for k in self._h if k[0] == env]:
+            del self._h[key]
 
     def refresh(self) -> None:
         self.agent = self.learner.trainer.snapshot_agents()[0]
@@ -225,9 +234,21 @@ class _CopyPolicy:
     def __call__(self, seat, idxs, obs, masks, infos):
         self.learner.table_decisions += len(idxs)
         if isinstance(obs, np.ndarray) and hasattr(self.agent, "act_batch") and \
+                getattr(self.agent.caps, "batched", False) and \
                 getattr(self.agent.caps, "obs_view", "flat") == "flat":
             return np.asarray(self.agent.act_batch(obs, masks), dtype=np.int64), None
-        return np.array([self.agent.act_player(info, m) for info, m in zip(infos, masks)], dtype=np.int64), None
+        if not hasattr(self.agent, "hidden_state"):
+            return np.array([self.agent.act_player(info, m) for info, m in zip(infos, masks)], dtype=np.int64), None
+        actions = np.empty(len(idxs), dtype=np.int64)
+        for k, (env, info, m) in enumerate(zip(idxs, infos, masks)):
+            key = (int(env), int(seat))
+            h = self._h.get(key)
+            self.agent.hidden_state = (
+                h if h is not None else self.agent.model.initial_state(1, device=self.agent.device)
+            )
+            actions[k] = self.agent.act_player(info, m)
+            self._h[key] = self.agent.hidden_state
+        return actions, None
 
 
 class _Done:
@@ -460,6 +481,9 @@ class PopulationLeague:
         ids = self.lineups[env]
         for l in self.learners:
             l.trainer.on_episode_start(env, [s for s, mid in enumerate(ids) if mid == l.id])
+        for fn in getattr(self, "_policy_fns", ()):
+            if isinstance(fn, _CopyPolicy):
+                fn.forget(env)
 
     def _on_game_end(self, env: int, _controllers: list[Any], scores: np.ndarray) -> None:
         ids = self.lineups[env]

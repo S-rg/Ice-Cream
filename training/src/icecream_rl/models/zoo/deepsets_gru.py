@@ -21,6 +21,7 @@ class DeepSetsGRU(PolicyNet):
     """Permutation-invariant card set policy with GRU memory and pointer heads."""
 
     obs_view = "tokens"
+    dynamic_action_space = True
 
     def __init__(
         self,

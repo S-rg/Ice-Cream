@@ -23,6 +23,7 @@ def privileged_state(game: Game) -> dict[str, Any]:
         "draw_pile": list(st.draw_pile),
         "discard": list(st.discard),
         "discard_counts": st.discard_counts.copy(),
+        "penalty_points": st.penalty_points.copy(),
         "phase": st.phase,
         "current": st.current,
         "turn_actor": st.turn_actor,

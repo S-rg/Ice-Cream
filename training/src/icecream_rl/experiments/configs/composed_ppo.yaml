@@ -1,6 +1,7 @@
 name: composed_ppo
 rules:
-  num_players: 2
+  num_players: 4
+  blind_match: false     # skip match windows for seats that know no matching card
   max_slots: 4
   powers_enabled: true
   matching_enabled: true
@@ -38,5 +39,5 @@ budget:
   total_steps: 50000
 
 eval:
-  suite: core2p
+  suite: core4p
   duplicate: true

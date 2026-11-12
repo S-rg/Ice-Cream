@@ -16,7 +16,7 @@ from icecream import (
     RuleConfig,
     __version__ as icecream_ver,
 )
-from icecream_rl.algos.base import CheckpointManifest, Trainer
+from icecream_rl.algos.base import CheckpointManifest, Trainer, check_flat_obs_version
 from icecream_rl.algos.league_onpolicy import OnPolicyLeagueMixin
 from icecream_rl.algos.recurrent import sequence_forward, _rows, approx_kl, trajectory_minibatches
 from icecream_rl.algos.registry import register_trainer
@@ -553,6 +553,7 @@ class PPOTrainer(OnPolicyLeagueMixin, Trainer):
     def load_checkpoint(self, path: str) -> None:
         ckpt = torch.load(path, map_location=self.device)
         manifest = ckpt["manifest"]
+        check_flat_obs_version(manifest)
         if manifest["action_layout_version"] != ACTION_LAYOUT_VERSION:
             raise ValueError("Mismatched ACTION_LAYOUT_VERSION in checkpoint")
         if manifest["infoset_schema_version"] != INFOSET_SCHEMA_VERSION:

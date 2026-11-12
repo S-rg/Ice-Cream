@@ -8,6 +8,7 @@ import torch.nn as nn
 
 from icecream import ActionLayout
 from icecream_rl.models.base import PolicyNet, PolicyOutput
+from icecream_rl.models.heads.factored import build_flat_policy_head
 from icecream_rl.models.registry import register_model
 from icecream_rl.obs.flat import FLAT_OBS_DIM
 from icecream_rl.obs.privileged import PRIV_DIM
@@ -26,6 +27,8 @@ class FlatMLPPolicyNet(PolicyNet):
         num_players: int = 2,
         max_slots: int = 4,
         priv_dim: int = PRIV_DIM,
+        policy_head: str = "flat",
+        pair_rank: int = 4,
     ) -> None:
         super().__init__()
         self.layout = ActionLayout(num_players, max_slots)
@@ -38,7 +41,9 @@ class FlatMLPPolicyNet(PolicyNet):
             nn.Linear(hidden_dim, hidden_dim),
             nn.ReLU(),
         )
-        self.policy_head = nn.Linear(hidden_dim, total_actions)
+        self.policy_head = build_flat_policy_head(
+            policy_head, hidden_dim, self.layout, pair_rank=pair_rank
+        )
         self.value_head = nn.Linear(hidden_dim + priv_dim, 1)
 
     def initial_state(
@@ -87,6 +92,8 @@ class GRUFlatPolicyNet(PolicyNet):
         num_players: int = 2,
         max_slots: int = 4,
         priv_dim: int = PRIV_DIM,
+        policy_head: str = "flat",
+        pair_rank: int = 4,
     ) -> None:
         super().__init__()
         self.hidden_dim = hidden_dim
@@ -99,7 +106,9 @@ class GRUFlatPolicyNet(PolicyNet):
             nn.ReLU(),
         )
         self.gru = nn.GRUCell(hidden_dim, hidden_dim)
-        self.policy_head = nn.Linear(hidden_dim, total_actions)
+        self.policy_head = build_flat_policy_head(
+            policy_head, hidden_dim, self.layout, pair_rank=pair_rank
+        )
         self.value_head = nn.Linear(hidden_dim + priv_dim, 1)
 
     def initial_state(

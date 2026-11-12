@@ -23,24 +23,48 @@ from icecream import (
     RuleConfig,
     __version__ as icecream_ver,
 )
-from icecream_rl.algos.base import CheckpointManifest, Trainer
+from icecream_rl.algos.base import CheckpointManifest, Trainer, check_flat_obs_version
 from icecream_rl.models.base import PolicyNet
 from icecream_rl.rollout.multiseat import MultiSeatCollector
 
 
+def action_space_mismatch(model: Any, rules: RuleConfig) -> Optional[str]:
+    """Why ``model`` cannot act under ``rules``, or ``None`` when it can.
+
+    Fixed-width models must match the ruleset's action count exactly. Models
+    with a ``dynamic_action_space`` size their logits from each observation, so
+    their ``layout`` only has to be large enough to hold the table.
+    """
+    layout = getattr(model, "layout", None)
+    if layout is None:
+        return None
+    if getattr(model, "dynamic_action_space", False):
+        if layout.num_players >= rules.num_players and layout.max_slots >= rules.max_slots:
+            return None
+        return (
+            f"model capacity is max_players={layout.num_players}, "
+            f"max_slots={layout.max_slots} but the ruleset needs at least "
+            f"num_players={rules.num_players}, max_slots={rules.max_slots}. "
+            "Raise max_players/max_slots in the model config."
+        )
+    expected = ActionLayout(rules.num_players, rules.max_slots).total_actions
+    if layout.total_actions == expected:
+        return None
+    return (
+        f"model action space has {layout.total_actions} actions "
+        f"(num_players={layout.num_players}, max_slots={layout.max_slots}) but the "
+        f"ruleset needs {expected} (num_players={rules.num_players}, "
+        f"max_slots={rules.max_slots}). Set num_players and max_slots in the "
+        "model config to match the rules."
+    )
+
+
 def check_action_space(models: Sequence[PolicyNet], rules: RuleConfig, label: str) -> None:
     """Refuse to train a model whose policy head is the wrong width for the rules."""
-    expected = ActionLayout(rules.num_players, rules.max_slots).total_actions
     for k, m in enumerate(models):
-        layout = getattr(m, "layout", None)
-        if layout is not None and layout.total_actions != expected:
-            raise ValueError(
-                f"{label} {k}: model has {layout.total_actions} actions "
-                f"(num_players={layout.num_players}, max_slots={layout.max_slots}) but the "
-                f"ruleset needs {expected} (num_players={rules.num_players}, "
-                f"max_slots={rules.max_slots}). Set num_players and max_slots in the "
-                "model config to match the rules."
-            )
+        err = action_space_mismatch(m, rules)
+        if err is not None:
+            raise ValueError(f"{label} {k}: {err}")
 
 
 def as_model_list(model: Any, n: int) -> list[PolicyNet]:
@@ -213,6 +237,7 @@ class SeatTrainerBase(Trainer):
     def _load(self, path: str) -> dict[str, Any]:
         ckpt = torch.load(path, map_location=self.device)
         manifest = ckpt["manifest"]
+        check_flat_obs_version(manifest)
         if manifest["action_layout_version"] != ACTION_LAYOUT_VERSION:
             raise ValueError("Mismatched ACTION_LAYOUT_VERSION in checkpoint")
         if manifest["infoset_schema_version"] != INFOSET_SCHEMA_VERSION:

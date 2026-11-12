@@ -40,6 +40,14 @@ class DeterminizedMCAgent(Agent):
 
         action_scores = np.zeros(len(legal_actions), dtype=np.float32)
 
+        # One rollout bot per seat, reset with the real rules so its action
+        # layout and seat match the game (the defaults are 2-player, seat 0).
+        sim_bots = []
+        for s in range(self.rules.num_players):
+            bot = HeuristicPlayer()
+            bot.reset(s, self.rules, int(self.rng.integers(0, 2**31 - 1)))
+            sim_bots.append(bot)
+
         for a_idx, act in enumerate(legal_actions):
             payoff_sum = 0.0
             for g in worlds:
@@ -51,12 +59,11 @@ class DeterminizedMCAgent(Agent):
 
                 # Rollout until termination or depth limit
                 depth = 0
-                sim_bot = HeuristicPlayer()
                 while not sim_game.is_terminal and depth < self.rollout_depth:
                     sim_curr = sim_game.current_player
                     sim_mask = sim_game.legal_mask()
                     sim_info = sim_game.infoset(sim_curr)
-                    sim_act = sim_bot.act(sim_info, sim_mask)
+                    sim_act = sim_bots[sim_curr].act(sim_info, sim_mask)
                     sim_game.step(sim_act)
                     depth += 1
 

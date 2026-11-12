@@ -168,13 +168,31 @@ class Game:
             st.phase = Phase.PLACE
         else:  # penalty
             _, p, slot = target
+            self._deal_penalty(p, slot, card, events)
+            self._advance_react(events)
+        self._recent_events.extend(events)
+        return events
+
+    def _deal_penalty(
+        self, p: int, slot: Optional[int], card: int, events: list[PublicEvent]
+    ) -> None:
+        """Give seat ``p`` a penalty card for a wrong match.
+
+        With an empty slot the card goes there face down. With a full hand it is
+        shown to everyone, its value is added to ``p``'s score, and it goes to
+        the bottom of the discard pile (the card being matched stays on top).
+        """
+        st = self.state
+        if slot is not None:
             st.grids[p, slot] = card
             st.known[:, p, slot] = UNKNOWN
             st.peeked_by[p, slot, :] = False
             events.append(PublicEvent("penalty_card", player=p, slot=slot))
-            self._advance_react(events)
-        self._recent_events.extend(events)
-        return events
+            return
+        st.penalty_points[p] += card_value(card)
+        st.discard.insert(0, int(card))
+        st.discard_counts[card] += 1
+        events.append(PublicEvent("penalty_points", player=p, rank=int(card)))
 
     def _pile_has_cards(self) -> bool:
         """The reshuffle of :meth:`_draw_card`, for explicit chance (no shuffle needed)."""
@@ -241,18 +259,26 @@ class Game:
 
         if st.phase == Phase.TURN_START:
             if action == self.layout.encode_draw():
-                if not self.explicit_chance:
+                if not (st.draw_pile or len(st.discard) > 1):
+                    # Nothing to draw even after reshuffling the discard pile:
+                    # the deck is exhausted and the game ends here, rather than
+                    # handing out the NONE_CARD sentinel as if it were a card.
+                    events.append(PublicEvent("deck_exhausted", player=curr))
+                    st.phase = Phase.TERMINAL
+                    events.append(PublicEvent("game_end", player=curr))
+                elif not self.explicit_chance:
                     st.drawn = self._draw_card()
                     st.phase = Phase.PLACE
-                elif self._pile_has_cards():
-                    self._chance = ("draw",)  # apply_chance sets the card and phase
+                    events.append(PublicEvent("draw", player=curr))
                 else:
-                    st.drawn = NONE_CARD
-                    st.phase = Phase.PLACE
-                events.append(PublicEvent("draw", player=curr))
+                    self._pile_has_cards()  # reshuffle if needed; apply_chance deals
+                    self._chance = ("draw",)
+                    events.append(PublicEvent("draw", player=curr))
             elif action == self.layout.encode_stop():
                 st.stop_caller = curr
-                st.turns_left = self.rules.num_players - 1
+                # Every other player gets one more turn. _advance_turn counts
+                # this (the caller's) turn too, so start one higher.
+                st.turns_left = self.rules.num_players
                 events.append(PublicEvent("stop_called", player=curr))
                 self._advance_turn(events)
 
@@ -447,25 +473,19 @@ class Game:
                             if st.grids[curr, s_idx] == EMPTY:
                                 penalty_slot = s_idx
                                 break
-                        if penalty_slot is not None and self.explicit_chance:
+                        if self.explicit_chance:
                             if self._pile_has_cards():
                                 # apply_chance deals it and moves the reaction on
                                 self._chance = ("penalty", curr, penalty_slot)
                                 self._recent_events.extend(events)
                                 return StepResult(events=events, done=False)
-                        elif penalty_slot is not None:
+                            events.append(PublicEvent("penalty_skipped", player=curr))
+                        else:
                             pen_card = self._draw_card()
-                            if pen_card != NONE_CARD:
-                                st.grids[curr, penalty_slot] = pen_card
-                                st.known[:, curr, penalty_slot] = UNKNOWN
-                                st.peeked_by[curr, penalty_slot, :] = False
-                                events.append(
-                                    PublicEvent(
-                                        "penalty_card",
-                                        player=curr,
-                                        slot=penalty_slot,
-                                    )
-                                )
+                            if pen_card == NONE_CARD:
+                                events.append(PublicEvent("penalty_skipped", player=curr))
+                            else:
+                                self._deal_penalty(curr, penalty_slot, pen_card, events)
                     self._advance_react(events)
 
         self._recent_events.extend(events)
@@ -482,8 +502,13 @@ class Game:
                 p = (st.last_discarder + 1 + i) % n
                 if p == st.last_discarder and not self.rules.match_self:
                     continue
-                if np.any(st.grids[p] != EMPTY):
-                    queue.append(p)
+                if not np.any(st.grids[p] != EMPTY):
+                    continue
+                if not self.rules.blind_match and not np.any(
+                    st.known[p, p] == st.last_discard
+                ):
+                    continue
+                queue.append(p)
             if queue:
                 st.react_queue = queue
                 st.current = st.react_queue.pop(0)
@@ -531,7 +556,7 @@ class Game:
             for slot in range(self.rules.max_slots):
                 card = self.state.grids[p, slot]
                 tot += card_value(card)
-            scores[p] = float(tot)
+            scores[p] = float(tot + int(self.state.penalty_points[p]))
         return scores
 
     def infoset(self, seat: int | None = None) -> InfoSet:
@@ -590,6 +615,7 @@ class Game:
             turn=st.turn,
             turns_left=st.turns_left,
             recent_events=tuple(self._recent_events),
+            penalty_points=np.roll(st.penalty_points, -seat).copy(),
         )
 
     def copy(self) -> Game:

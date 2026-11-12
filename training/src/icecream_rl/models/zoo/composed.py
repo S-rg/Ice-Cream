@@ -11,6 +11,7 @@ from icecream import ActionLayout
 from icecream_rl.models.base import PolicyNet, PolicyOutput
 from icecream_rl.models.encoders.deepsets import DeepSetsEncoder
 from icecream_rl.models.encoders.gnn import RelationalGNNEncoder
+from icecream_rl.models.heads.factored import FactoredFlatHead
 from icecream_rl.models.heads.pointer import FactoredPointerHeads, make_mlp
 from icecream_rl.models.memory.lstm import LSTMMemory
 from icecream_rl.models.registry import register_model
@@ -108,6 +109,10 @@ class ComposedPolicyNet(PolicyNet):
                 activation=activation,
                 dropout=dropout,
             )
+        elif policy_head_type == "factored":
+            self.policy_head = FactoredFlatHead(
+                hidden_dim, self.layout, pair_rank=int(heads_cfg.get("pair_rank", 4))
+            )
         else:
             self.policy_head = nn.Linear(hidden_dim, self.layout.total_actions)
 
@@ -160,8 +165,7 @@ class ComposedPolicyNet(PolicyNet):
             # Reusing slot_transformer encoder
             device = obs.slot_rank.device
             B, P, S = obs.slot_rank.shape
-            # For slot transformer fallback:
-            g_out, slot_h = self.encoder_module.encoder_step(obs) if hasattr(self.encoder_module, "encoder_step") else (self.encoder_module.encoder(obs.glob), None)
+            g_out, slot_h = self.encoder_module.encoder_step(obs)
 
         # 2. Recurrent memory
         if self.mem_type == "gru":

@@ -27,6 +27,7 @@ class GameState:
         "turns_left",
         "react_queue",
         "rng",
+        "penalty_points",
     )
 
     def __init__(
@@ -49,6 +50,7 @@ class GameState:
         turns_left: int | None,
         react_queue: list[int],
         rng: np.random.Generator,
+        penalty_points: np.ndarray | None = None,
     ) -> None:
         self.grids = grids
         self.known = known
@@ -68,6 +70,12 @@ class GameState:
         self.turns_left = turns_left
         self.react_queue = react_queue
         self.rng = rng
+        # Points added to each seat's final score by penalty cards drawn on a
+        # wrong match while that seat's hand had no empty slot (absolute seats).
+        self.penalty_points = (
+            np.zeros(grids.shape[0], dtype=np.int16) if penalty_points is None
+            else np.asarray(penalty_points, dtype=np.int16)
+        )
 
     def copy(self) -> GameState:
         """Create a fast independent copy of the state for search."""
@@ -92,4 +100,5 @@ class GameState:
             turns_left=self.turns_left,
             react_queue=list(self.react_queue),
             rng=new_rng,
+            penalty_points=self.penalty_points.copy(),
         )

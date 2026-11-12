@@ -28,6 +28,11 @@ def view_text(data: InfoSet | list[InfoSet]) -> str | list[str]:
             opp_cards = [card_to_str(info.known[o, s]) for s in range(s_count)]
             lines.append(f"Opponent {o} Known Slots: {' '.join(opp_cards)}")
 
+        pen = info.penalty_points
+        if pen is not None and pen.any():
+            lines.append(
+                "Penalty Points (you first): " + " ".join(str(int(v)) for v in pen)
+            )
         lines.append(
             f"Expected Your Score: {info.expected_score(0):.1f} (lower is better, K=-1)"
         )

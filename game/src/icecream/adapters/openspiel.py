@@ -52,6 +52,7 @@ SHORT_NAME = "python_icecream"
 _RULE_FIELDS = (
     "num_players", "max_slots", "initial_slots", "initial_peeks", "powers_enabled",
     "matching_enabled", "match_self", "penalty_enabled", "stop_enabled", "max_turns",
+    "blind_match",
 )
 
 
@@ -62,6 +63,9 @@ def observation_key(info: InfoSet) -> str:
         info.discard_counts.tobytes(), info.draw_pile_size, info.pending, info.stop_caller,
         info.turn, info.turns_left,
     )
+    pen = info.penalty_points
+    if pen is not None and pen.any():  # keys without penalties stay as before
+        parts += (pen.tobytes(),)
     return hashlib.blake2b(repr(parts).encode(), digest_size=10).hexdigest()
 
 

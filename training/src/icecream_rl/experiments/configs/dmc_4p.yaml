@@ -1,6 +1,6 @@
 # Deep Monte-Carlo (DouZero) with four independent seats.
 name: dmc_4p
-rules: {num_players: 4, max_slots: 4}
+rules: {num_players: 4, max_slots: 4, blind_match: false}
 model: {name: dmc_mlp, mlp_layers: [512, 512, 512, 512, 512]}
 algo:
   name: dmc

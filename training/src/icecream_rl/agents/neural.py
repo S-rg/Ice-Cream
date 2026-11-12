@@ -40,7 +40,9 @@ class NeuralAgent(BatchedAgent):
         self.caps = AgentCaps(
             obs_view=self.model.obs_view,
             stateful=True,
-            batched=True,
+            # act_batch carries no per-environment recurrent state, so it is
+            # only offered for feed-forward models.
+            batched=self.model.initial_state(1) is None,
             stochastic=(temperature > 0.0),
         )
 
@@ -83,11 +85,13 @@ class NeuralAgent(BatchedAgent):
     def act_batch(
         self, obs_batch: Any, masks: np.ndarray, seats: np.ndarray | None = None
     ) -> np.ndarray:
+        if not self.caps.batched:
+            raise RuntimeError(
+                "act_batch is only supported for feed-forward models; a recurrent "
+                "model needs one hidden state per game, so call act() per game"
+            )
         B = masks.shape[0]
         masks_t = torch.from_numpy(masks).bool().to(self.device)
-
-        if self.hidden_state is None or self.hidden_state.shape[0] != B:
-            self.hidden_state = self.model.initial_state(B, device=self.device)
 
         if self.model.obs_view == "flat" and not isinstance(obs_batch, torch.Tensor):
             obs_t = torch.from_numpy(obs_batch).float().to(self.device)
@@ -97,10 +101,7 @@ class NeuralAgent(BatchedAgent):
             obs_t = obs_batch
 
         with torch.no_grad():
-            out: PolicyOutput = self.model(
-                obs_t, self.hidden_state, masks_t, privileged=None
-            )
-            self.hidden_state = out.state
+            out: PolicyOutput = self.model(obs_t, None, masks_t, privileged=None)
             logits = out.logits.cpu().numpy()
 
         actions = np.zeros(B, dtype=np.int32)

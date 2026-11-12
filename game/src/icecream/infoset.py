@@ -39,6 +39,9 @@ class InfoSet:
     turn: int
     turns_left: Optional[int]
     recent_events: tuple[PublicEvent, ...]
+    # Public penalty points per relative seat (wrong matches on a full hand),
+    # part of each final score. None is read as all zeros.
+    penalty_points: Optional[np.ndarray] = None
 
     # The helpers below are called many times per decision (observation
     # encoders, reward shaping, bots), so each InfoSet computes them once and
@@ -100,4 +103,6 @@ class InfoSet:
                 score += exp_val
             elif 0 <= card < NUM_RANKS:
                 score += _VALUES_F[card]
+        if self.penalty_points is not None:
+            score += float(self.penalty_points[rel_player])
         return score

@@ -8,13 +8,16 @@ from icecream import EMPTY, Game, NUM_RANKS, card_value
 from icecream.oracle import privileged_state
 from icecream_rl.obs.registry import register_obs_view
 
-PRIV_DIM = 364
+PRIV_DIM = 244
+# Bump whenever the layout changes; checkpoints record it. 1 = 364 floats
+# padded to 4 players x 6 slots; 2 = 244 floats at 4 x 4.
+PRIV_OBS_VERSION = 2
 MAX_PLAYERS = 4
-MAX_SLOTS = 6
+MAX_SLOTS = 4
 
 
 def encode_privileged_state(game: Game, seat: int | None = None) -> np.ndarray:
-    """Encode ground-truth game state into a 364-dim float vector for the critic.
+    """Encode ground-truth game state into a 244-dim float vector for the critic.
 
     With ``seat`` the players are listed relative to it (``seat`` first, then
     the following seats in turn order), matching the ego-centric observation
@@ -25,10 +28,18 @@ def encode_privileged_state(game: Game, seat: int | None = None) -> np.ndarray:
 
     grids = priv["grids"]
     p_count, s_count = grids.shape
+    if p_count > MAX_PLAYERS or s_count > MAX_SLOTS:
+        raise ValueError(
+            f"The privileged critic input holds at most {MAX_PLAYERS} players x "
+            f"{MAX_SLOTS} slots; this game has {p_count} x {s_count}"
+        )
+    penalty = priv["penalty_points"]
     if seat is not None:
-        grids = grids[[(int(seat) + r) % p_count for r in range(p_count)]]
+        order = [(int(seat) + r) % p_count for r in range(p_count)]
+        grids = grids[order]
+        penalty = penalty[order]
 
-    # 1. Grids one-hot: MAX_PLAYERS * MAX_SLOTS * 14 (336 floats)
+    # 1. Grids one-hot: MAX_PLAYERS * MAX_SLOTS * 14 (224 floats)
     # 0..12: rank, 13: EMPTY
     offset = 0
     for p in range(MAX_PLAYERS):
@@ -44,21 +55,21 @@ def encode_privileged_state(game: Game, seat: int | None = None) -> np.ndarray:
                     vec[idx + 13] = 1.0
             else:
                 vec[idx + 13] = 1.0
-    offset += MAX_PLAYERS * MAX_SLOTS * 14  # 336
+    offset += MAX_PLAYERS * MAX_SLOTS * 14  # 224
 
-    # 2. Card values: MAX_PLAYERS * MAX_SLOTS (24 floats)
+    # 2. Card values: MAX_PLAYERS * MAX_SLOTS (16 floats)
     for p in range(MAX_PLAYERS):
         for s in range(MAX_SLOTS):
             if p < p_count and s < s_count:
                 vec[offset + p * MAX_SLOTS + s] = (
                     float(card_value(grids[p, s])) / 12.0
                 )
-    offset += MAX_PLAYERS * MAX_SLOTS  # 24
+    offset += MAX_PLAYERS * MAX_SLOTS  # 16
 
     # 3. True player scores: MAX_PLAYERS (4 floats)
     for p in range(MAX_PLAYERS):
         if p < p_count:
-            tot = sum(card_value(grids[p, s]) for s in range(s_count))
+            tot = sum(card_value(grids[p, s]) for s in range(s_count)) + int(penalty[p])
             vec[offset + p] = float(tot) / 20.0
     offset += MAX_PLAYERS  # 4
 

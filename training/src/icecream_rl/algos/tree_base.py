@@ -40,7 +40,7 @@ from icecream import (
     RuleConfig,
     __version__ as icecream_ver,
 )
-from icecream_rl.algos.base import CheckpointManifest, Trainer
+from icecream_rl.algos.base import CheckpointManifest, Trainer, check_flat_obs_version
 from icecream_rl.rollout.rewards import compute_final_reward
 
 ITERATION_DONE = object()  # what _work() yields after the last traversal of an iteration
@@ -205,6 +205,7 @@ class TreeTrainerBase(Trainer):
     def _read(self, path: str) -> dict[str, Any]:
         ckpt = torch.load(path, map_location=self.device)
         m = ckpt["manifest"]
+        check_flat_obs_version(m)
         if m.get("algo_name") != self.algo_name:
             raise ValueError(f"{path} is not a {self.algo_name} checkpoint")
         if m.get("rules_hash") != self.rules.rule_hash():

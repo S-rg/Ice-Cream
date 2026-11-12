@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 import torch
+
+from icecream_rl.algos.base import check_flat_obs_version
 import yaml
 
 from icecream import ACTION_LAYOUT_VERSION, INFOSET_SCHEMA_VERSION
@@ -180,6 +182,7 @@ def load_agent_checkpoint(
 
     ckpt = _read(path, device)
     manifest = ckpt["manifest"]
+    check_flat_obs_version(manifest)
     if manifest["action_layout_version"] != ACTION_LAYOUT_VERSION:
         raise ValueError(
             f"Checkpoint action layout version {manifest['action_layout_version']} "

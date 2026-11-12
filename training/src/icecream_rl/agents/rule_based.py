@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 
 from icecream import (
@@ -44,6 +46,13 @@ class HeuristicRLAgent(Agent):
     def __init__(self, seed: int | None = None) -> None:
         self.bot = HeuristicPlayer(seed)
 
+    def __copy__(self) -> "HeuristicRLAgent":
+        # Seats are filled with shallow copies of one agent; each needs its own bot.
+        new = object.__new__(type(self))
+        new.__dict__.update(self.__dict__)
+        new.bot = copy.copy(self.bot)
+        return new
+
     def reset(self, seat: int, rules: RuleConfig, seed: int) -> None:
         super().reset(seat, rules, seed)
         self.bot.reset(seat, rules, seed)
@@ -57,6 +66,19 @@ class CardCountingAgent(Agent):
     """Advanced heuristic bot utilizing exact card counting and probability expectations."""
 
     caps = AgentCaps(obs_view="raw", stateful=False, stochastic=True)
+
+    def __init__(self) -> None:
+        self.h_bot = HeuristicPlayer()
+
+    def __copy__(self) -> "CardCountingAgent":
+        new = object.__new__(type(self))
+        new.__dict__.update(self.__dict__)
+        new.h_bot = copy.copy(self.h_bot)
+        return new
+
+    def reset(self, seat: int, rules: RuleConfig, seed: int) -> None:
+        super().reset(seat, rules, seed)
+        self.h_bot.reset(seat, rules, seed)
 
     def act(self, obs: InfoSet, mask: np.ndarray, ctx: DecisionContext) -> int:
         layout = ctx.layout
@@ -82,6 +104,4 @@ class CardCountingAgent(Agent):
             return layout.encode_pass()
 
         # Fall back to standard heuristic for other phases
-        h_bot = HeuristicPlayer()
-        h_bot.reset(self.seat, self.rules, int(self.rng.integers(0, 2**31 - 1)))
-        return h_bot.act(obs, mask)
+        return self.h_bot.act(obs, mask)

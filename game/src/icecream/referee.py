@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 import numpy as np
 
@@ -10,6 +10,12 @@ from icecream._core.config import RuleConfig
 from icecream._core.engine import Game
 from icecream._core.events import PublicEvent
 from icecream.players import Player
+
+
+def winning_seats(scores) -> list[int]:
+    """Every seat sharing the lowest score (more than one on a tie)."""
+    best = min(float(s) for s in scores)
+    return [i for i, s in enumerate(scores) if float(s) == best]
 
 
 @dataclass
@@ -23,6 +29,9 @@ class GameResult:
     rules_hash: str
     rules: RuleConfig | None = None
     seed: int = 0
+    # All seats tied for the lowest score. ``winner`` is the first of them,
+    # kept for older readers; check ``len(winners) > 1`` for a tie.
+    winners: list[int] = field(default_factory=list)
 
     def to_saved_game(
         self,
@@ -53,6 +62,7 @@ class GameResult:
             "num_players": n,
             "player_names": p_names,
             "winner": self.winner,
+            "winners": list(self.winners) or winning_seats(self.scores),
             "winner_name": p_names[self.winner] if self.winner < len(p_names) else f"Player {self.winner}",
             "scores": scores_list,
             "total_turns": self.turns,
@@ -114,11 +124,12 @@ def play_game(
         step_count += 1
 
     scores = game.returns()
-    winner = int(np.argmin(scores))
+    winners = winning_seats(scores)
 
     return GameResult(
         scores=scores,
-        winner=winner,
+        winner=winners[0],
+        winners=winners,
         turns=game.state.turn if game.state else 0,
         num_actions=step_count,
         events=all_events,

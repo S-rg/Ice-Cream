@@ -11,6 +11,7 @@ name: league_4p
 seed: 0
 rules:
   num_players: 4
+  blind_match: false     # skip match windows for seats that know no matching card
 league:
   num_envs: 32              # games played side by side
   steps_per_round: 32       # steps of every game per round, then each learner updates

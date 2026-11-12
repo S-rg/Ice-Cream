@@ -69,7 +69,7 @@ def infoset_key(info: InfoSet) -> str:
     """Stable key for an information set: a hash of the player's flat observation.
 
     RLCard keys CFR tables by ``obs.tostring()``; hashing keeps keys short when
-    the observation is 528 floats.
+    the observation is FLAT_OBS_DIM floats.
     """
     import hashlib
 

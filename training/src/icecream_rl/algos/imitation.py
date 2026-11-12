@@ -27,7 +27,7 @@ from icecream import (
     __version__ as icecream_ver,
 )
 from icecream_rl.agents.registry import build_agent
-from icecream_rl.algos.base import CheckpointManifest, Trainer
+from icecream_rl.algos.base import CheckpointManifest, Trainer, check_flat_obs_version
 from icecream_rl.algos.dqn import masked_logits
 from icecream_rl.algos.registry import register_trainer
 from icecream_rl.algos.seat_base import check_action_space
@@ -82,6 +82,7 @@ class ImitationTrainer(Trainer):
         self.collector = MultiSeatCollector(
             self.rules, num_envs, obs_view="flat", seed=seed,
             on_episode_start=self._reset_teachers,
+            on_events=self._teachers_observe,
         )
         for i in range(num_envs):
             self._reset_teachers(i, list(range(p)))
@@ -108,6 +109,11 @@ class ImitationTrainer(Trainer):
             t = copy.copy(self.teacher)
             t.reset(s, self.rules, int(self.rng.integers(0, 2**31 - 1)))
             self._teachers[env][s] = t
+
+    def _teachers_observe(self, env: int, events: list[Any]) -> None:
+        for t in self._teachers[env]:
+            for ev in events:
+                t.observe(ev)
 
     def _store(self, t: SeatTransition) -> None:
         i = self._pos
@@ -181,6 +187,7 @@ class ImitationTrainer(Trainer):
     def load_checkpoint(self, path: str) -> None:
         ckpt = torch.load(path, map_location=self.device)
         m = ckpt["manifest"]
+        check_flat_obs_version(m)
         if m.get("rules_hash") not in (None, self.rules.rule_hash()):
             raise ValueError("Checkpoint was trained under different rules")
         self.model.load_state_dict(ckpt["model_state_dict"])

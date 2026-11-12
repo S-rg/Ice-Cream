@@ -2,7 +2,7 @@
   "version": "1.0",
   "metadata": {
     "title": "Heuristic Mirror Showdown (Penalties Enabled)",
-    "timestamp": "2026-11-09T11:08:55.592021+00:00",
+    "timestamp": "2026-11-12T08:49:33.337405+00:00",
     "seed": 303,
     "num_players": 2,
     "player_names": [
@@ -13,10 +13,10 @@
     "winner_name": "Heuristic Pro 1",
     "scores": [
       4.0,
-      15.0
+      7.0
     ],
-    "total_turns": 6,
-    "total_steps": 25
+    "total_turns": 7,
+    "total_steps": 29
   },
   "rules": {
     "num_players": 2,
@@ -136,6 +136,22 @@
     [
       0,
       1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      0,
+      59
+    ],
+    [
+      1,
+      59
     ]
   ],
   "frames": [
@@ -4139,11 +4155,11 @@
     },
     {
       "step": 25,
-      "turn": 6,
-      "phase": "TERMINAL",
-      "phase_id": 8,
-      "current_player": 0,
-      "turn_actor": 0,
+      "turn": 7,
+      "phase": "TURN_START",
+      "phase_id": 0,
+      "current_player": 1,
+      "turn_actor": 1,
       "action": 1,
       "action_player": 0,
       "action_name": "STOP",
@@ -4151,16 +4167,6 @@
       "events": [
         {
           "event_type": "stop_called",
-          "player": 0,
-          "target_player": null,
-          "slot": null,
-          "target_slot": null,
-          "rank": null,
-          "rank_str": null,
-          "message": ""
-        },
-        {
-          "event_type": "game_end",
           "player": 0,
           "target_player": null,
           "slot": null,
@@ -4293,8 +4299,8 @@
       "discard_top": 4,
       "drawn": -3,
       "stop_caller": 0,
-      "turns_left": 0,
-      "is_terminal": true,
+      "turns_left": 1,
+      "is_terminal": false,
       "scores": [
         4.0,
         15.0
@@ -4307,6 +4313,673 @@
         [
           18.36,
           14.12
+        ]
+      ]
+    },
+    {
+      "step": 26,
+      "turn": 7,
+      "phase": "PLACE",
+      "phase_id": 1,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 0,
+      "action_player": 1,
+      "action_name": "DRAW",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "draw",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          2,
+          1,
+          12,
+          -2,
+          -2,
+          -2
+        ],
+        [
+          12,
+          6,
+          5,
+          2,
+          -2,
+          -2
+        ]
+      ],
+      "known": [
+        [
+          [
+            2,
+            1,
+            12,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -2
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            12,
+            -1,
+            5,
+            2,
+            -2,
+            -2
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ]
+      ],
+      "draw_pile_count": 37,
+      "discard": [
+        0,
+        0,
+        10,
+        5,
+        9,
+        8,
+        4
+      ],
+      "discard_top": 4,
+      "drawn": 12,
+      "stop_caller": 0,
+      "turns_left": 1,
+      "is_terminal": false,
+      "scores": [
+        4.0,
+        15.0
+      ],
+      "expected_scores": [
+        [
+          4.0,
+          24.86
+        ],
+        [
+          18.88,
+          14.29
+        ]
+      ]
+    },
+    {
+      "step": 27,
+      "turn": 7,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 0,
+      "turn_actor": 1,
+      "action": 4,
+      "action_player": 1,
+      "action_name": "REPLACE",
+      "action_detail": {
+        "slot": 1
+      },
+      "events": [
+        {
+          "event_type": "replace",
+          "player": 1,
+          "target_player": null,
+          "slot": 1,
+          "target_slot": null,
+          "rank": 6,
+          "rank_str": "7",
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          2,
+          1,
+          12,
+          -2,
+          -2,
+          -2
+        ],
+        [
+          12,
+          12,
+          5,
+          2,
+          -2,
+          -2
+        ]
+      ],
+      "known": [
+        [
+          [
+            2,
+            1,
+            12,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -2
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            12,
+            12,
+            5,
+            2,
+            -2,
+            -2
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ]
+      ],
+      "draw_pile_count": 37,
+      "discard": [
+        0,
+        0,
+        10,
+        5,
+        9,
+        8,
+        4,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": 0,
+      "turns_left": 1,
+      "is_terminal": false,
+      "scores": [
+        4.0,
+        7.0
+      ],
+      "expected_scores": [
+        [
+          4.0,
+          24.78
+        ],
+        [
+          18.82,
+          7.0
+        ]
+      ]
+    },
+    {
+      "step": 28,
+      "turn": 7,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 59,
+      "action_player": 0,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 0,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          2,
+          1,
+          12,
+          -2,
+          -2,
+          -2
+        ],
+        [
+          12,
+          12,
+          5,
+          2,
+          -2,
+          -2
+        ]
+      ],
+      "known": [
+        [
+          [
+            2,
+            1,
+            12,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -2
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            12,
+            12,
+            5,
+            2,
+            -2,
+            -2
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ]
+      ],
+      "draw_pile_count": 37,
+      "discard": [
+        0,
+        0,
+        10,
+        5,
+        9,
+        8,
+        4,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": 0,
+      "turns_left": 1,
+      "is_terminal": false,
+      "scores": [
+        4.0,
+        7.0
+      ],
+      "expected_scores": [
+        [
+          4.0,
+          24.78
+        ],
+        [
+          18.82,
+          7.0
+        ]
+      ]
+    },
+    {
+      "step": 29,
+      "turn": 7,
+      "phase": "TERMINAL",
+      "phase_id": 8,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 59,
+      "action_player": 1,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        },
+        {
+          "event_type": "game_end",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          2,
+          1,
+          12,
+          -2,
+          -2,
+          -2
+        ],
+        [
+          12,
+          12,
+          5,
+          2,
+          -2,
+          -2
+        ]
+      ],
+      "known": [
+        [
+          [
+            2,
+            1,
+            12,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -2,
+            -2
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            12,
+            12,
+            5,
+            2,
+            -2,
+            -2
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            true,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            true
+          ],
+          [
+            false,
+            false
+          ],
+          [
+            false,
+            false
+          ]
+        ]
+      ],
+      "draw_pile_count": 37,
+      "discard": [
+        0,
+        0,
+        10,
+        5,
+        9,
+        8,
+        4,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": 0,
+      "turns_left": 0,
+      "is_terminal": true,
+      "scores": [
+        4.0,
+        7.0
+      ],
+      "expected_scores": [
+        [
+          4.0,
+          24.78
+        ],
+        [
+          18.82,
+          7.0
         ]
       ]
     }

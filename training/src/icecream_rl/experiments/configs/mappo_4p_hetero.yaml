@@ -15,6 +15,7 @@ name: mappo_4p_hetero
 
 rules:
   num_players: 4
+  blind_match: false     # skip match windows for seats that know no matching card
   max_slots: 4
   initial_slots: 4
   initial_peeks: 2

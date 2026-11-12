@@ -25,6 +25,10 @@ class PolicyNet(nn.Module, ABC):
     """Abstract base class for all neural policy models."""
 
     obs_view: ClassVar[str] = "flat"
+    # True for models whose logits are sized from each observation (pointer
+    # heads over token slots). Their ``layout`` is a capacity limit, not the
+    # width of the action space, so a 4x6 model can play a 2x4 game.
+    dynamic_action_space: ClassVar[bool] = False
 
     @abstractmethod
     def initial_state(self, batch_size: int, device: torch.device | str = "cpu") -> Optional[torch.Tensor]:

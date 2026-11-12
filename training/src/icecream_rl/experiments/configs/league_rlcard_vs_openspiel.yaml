@@ -7,6 +7,7 @@ name: league_rlcard_vs_openspiel
 seed: 0
 rules:
   num_players: 4
+  blind_match: false     # skip match windows for seats that know no matching card
 league:
   num_envs: 32
   steps_per_round: 32

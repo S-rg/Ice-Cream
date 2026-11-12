@@ -118,10 +118,18 @@ class Determinizer:
             if info.stop_caller is not None:
                 stop_caller = (seat + info.stop_caller) % p_count
 
-            # Discard pile reconstruction
-            discard: list[int] = []
+            # Discard pile reconstruction: every card counted in discard_counts
+            # (which were taken out of the unseen pool above) is in the pile,
+            # with the visible top card last. Order below the top is unknown.
+            rest = info.discard_counts.astype(np.int64).copy()
+            if 0 <= info.discard_top < NUM_RANKS and rest[info.discard_top] > 0:
+                rest[info.discard_top] -= 1
+            discard: list[int] = [
+                rank for rank in range(NUM_RANKS) for _ in range(int(rest[rank]))
+            ]
+            rng.shuffle(discard)
             if info.discard_top != NONE_CARD:
-                discard.append(info.discard_top)
+                discard.append(int(info.discard_top))
 
             game = Game(self.rules)
             game.state = GameState(
@@ -143,6 +151,10 @@ class Determinizer:
                 turns_left=info.turns_left,
                 react_queue=[],
                 rng=np.random.default_rng(rng.integers(0, 2**31 - 1)),
+                penalty_points=(
+                    None if info.penalty_points is None
+                    else np.roll(info.penalty_points, seat)  # relative -> absolute
+                ),
             )
             games.append(game)
 

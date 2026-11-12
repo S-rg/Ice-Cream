@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from typing import Sequence
 import numpy as np
@@ -36,11 +37,16 @@ class MatchResult:
     draws: int
     a_mean_score: float
     b_mean_score: float
+    # Wins and draws count deals: with duplicate deals one deal is two games
+    # (seats swapped) decided by the pair's total, so
+    # a_wins + b_wins + draws == n_deals, and n_games == 2 * n_deals.
+    n_deals: int = 0
 
     @property
     def a_winrate(self) -> float:
-        total = self.a_wins + self.b_wins
-        return float(self.a_wins) / float(total) if total > 0 else 0.5
+        """A's score share, a draw counting half to each side."""
+        total = self.a_wins + self.b_wins + self.draws
+        return (self.a_wins + 0.5 * self.draws) / total if total > 0 else 0.5
 
 
 class Arena:
@@ -72,6 +78,11 @@ class Arena:
         b_scores: list[float] = []
 
         seeds = self.rng.integers(0, 2**31 - 1, size=self.n_games)
+
+        # Self-play: a shared instance would have its seat and recurrent state
+        # overwritten by the other seat. Shallow-copy so weights stay shared.
+        if agent_b is agent_a:
+            agent_b = copy.copy(agent_b)
 
         p_a = AgentPlayerAdapter(agent_a)
         p_b = AgentPlayerAdapter(agent_b)
@@ -116,4 +127,5 @@ class Arena:
             draws=draws,
             a_mean_score=float(np.mean(a_scores)),
             b_mean_score=float(np.mean(b_scores)),
+            n_deals=len(seeds),
         )

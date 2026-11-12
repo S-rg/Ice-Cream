@@ -170,6 +170,8 @@ class HeuristicPlayer:
             worst_own_val = -999
             for s in range(s_count):
                 k = infoset.known[0, s]
+                if k == EMPTY:
+                    continue  # nothing to swap away
                 val = card_value(k) if k != UNKNOWN else 6.0
                 if val > worst_own_val:
                     worst_own_val = val
@@ -197,6 +199,8 @@ class HeuristicPlayer:
             worst_own_val = -999
             for s in range(s_count):
                 k = infoset.known[0, s]
+                if k == EMPTY:
+                    continue  # nothing to swap away
                 val = card_value(k) if k != UNKNOWN else 6.0
                 if val > worst_own_val:
                     worst_own_val = val

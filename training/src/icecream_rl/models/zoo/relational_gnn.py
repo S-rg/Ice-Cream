@@ -21,6 +21,7 @@ class RelationalGNNPolicyNet(PolicyNet):
     """Relational Graph Neural Network policy with pointer heads and message passing."""
 
     obs_view = "tokens"
+    dynamic_action_space = True
 
     def __init__(
         self,

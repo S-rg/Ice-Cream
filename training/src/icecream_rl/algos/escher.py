@@ -167,7 +167,7 @@ class ESCHERTrainer(NeuralPolicyMixin, TreeTrainerBase):
     # ------------------------------------------------------------ helpers
 
     def _history(self, game: Game, player: int) -> np.ndarray:
-        return np.concatenate([encode_privileged_state(game), self.flat(game.infoset(player))]).astype(np.float32)
+        return np.concatenate([encode_privileged_state(game, seat=player), self.flat(game.infoset(player))]).astype(np.float32)
 
     def _policy(self, game: Game) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """(obs, mask, regret-matched policy) for the player to move."""

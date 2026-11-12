@@ -19,6 +19,9 @@ class RuleConfig:
     penalty_enabled: bool = True
     stop_enabled: bool = True
     max_turns: int = 100
+    # False: a seat may only match cards it knows equal the discard, and seats
+    # that know none are skipped instead of being asked to pass.
+    blind_match: bool = True
 
     def __post_init__(self) -> None:
         if not (2 <= self.num_players <= 4):
@@ -45,6 +48,8 @@ class RuleConfig:
             "stop_enabled": self.stop_enabled,
             "max_turns": self.max_turns,
         }
+        if not self.blind_match:  # absent at the default so older hashes still match
+            data["blind_match"] = False
         serialized = json.dumps(data, sort_keys=True)
         return hashlib.sha256(serialized.encode("utf-8")).hexdigest()[:8]
 

@@ -24,7 +24,7 @@ from icecream import (
     __version__ as icecream_ver,
 )
 from icecream_rl.agents.tabular import TabularQAgent
-from icecream_rl.algos.base import CheckpointManifest, Trainer
+from icecream_rl.algos.base import CheckpointManifest, Trainer, check_flat_obs_version
 from icecream_rl.algos.registry import register_trainer
 from icecream_rl.rollout.multiseat import MultiSeatCollector, SeatTransition
 
@@ -178,6 +178,7 @@ class TabularQTrainer(Trainer):
     def load_checkpoint(self, path: str) -> None:
         ckpt = torch.load(path, map_location="cpu")
         m = ckpt["manifest"]
+        check_flat_obs_version(m)
         if m.get("algo_name") != self.algo_name:
             raise ValueError(f"{path} is not a tabular_q checkpoint")
         if m.get("rules_hash") != self.rules.rule_hash():

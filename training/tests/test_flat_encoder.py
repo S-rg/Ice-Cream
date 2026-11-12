@@ -25,7 +25,7 @@ from icecream import (
 )
 from icecream_rl.obs.flat import FLAT_OBS_DIM, view_flat
 
-MAX_PLAYERS, MAX_SLOTS = 4, 6
+MAX_PLAYERS, MAX_SLOTS = 4, 4
 
 
 def _ref_unseen(info: InfoSet) -> np.ndarray:
@@ -51,6 +51,8 @@ def _ref_expected_score(info: InfoSet, rel_player: int) -> float:
             score += exp_val
         elif 0 <= card < NUM_RANKS:
             score += float(VALUES[card])
+    if info.penalty_points is not None:  # full-hand wrong-match penalties
+        score += float(info.penalty_points[rel_player])
     return score
 
 
@@ -77,21 +79,22 @@ def _reference_flat(info: InfoSet) -> np.ndarray:
     offset += MAX_PLAYERS * MAX_SLOTS * 15
     for rel_o in range(MAX_PLAYERS):
         for s in range(MAX_SLOTS):
-            for rel_v in range(MAX_PLAYERS):
-                idx = offset + (rel_o * MAX_SLOTS + s) * MAX_PLAYERS + rel_v
-                if rel_o < p_count and s < s_count and rel_v < p_count:
-                    if info.peeked_by[rel_o, s, rel_v]:
-                        vec[idx] = 1.0
-    offset += MAX_PLAYERS * MAX_SLOTS * MAX_PLAYERS
+            if rel_o < p_count and s < s_count:
+                idx = offset + (rel_o * MAX_SLOTS + s) * 2
+                if info.peeked_by[rel_o, s, 0]:
+                    vec[idx] = 1.0
+                if any(info.peeked_by[rel_o, s, v] for v in range(1, p_count)):
+                    vec[idx + 1] = 1.0
+    offset += MAX_PLAYERS * MAX_SLOTS * 2
     vec[offset : offset + 13] = info.discard_counts.astype(np.float32) / 4.0
     offset += 13
     vec[offset + (int(info.drawn) if 0 <= info.drawn < NUM_RANKS else 13)] = 1.0
     offset += 14
     vec[offset + (int(info.discard_top) if 0 <= info.discard_top < NUM_RANKS else 13)] = 1.0
     offset += 14
-    if 0 <= info.phase < N_PHASES:
+    if 0 <= info.phase < N_PHASES - 1:  # TERMINAL is not encoded
         vec[offset + int(info.phase)] = 1.0
-    offset += N_PHASES
+    offset += N_PHASES - 1
     vec[offset] = float(info.draw_pile_size) / 52.0
     vec[offset + 1] = float(info.turn) / 100.0
     vec[offset + 2] = 1.0 if info.stop_caller is not None else 0.0
@@ -104,6 +107,11 @@ def _reference_flat(info: InfoSet) -> np.ndarray:
         if o < p_count:
             vec[offset + 17 + o] = _ref_expected_score(info, o) / 20.0
     vec[offset + 21] = float(p_count) / 4.0
+    offset += 22
+    if info.pending is not None:
+        own_s, rel_opp, opp_s = info.pending
+        vec[offset + own_s] = 1.0
+        vec[offset + (rel_opp + 1) * MAX_SLOTS + opp_s] = 1.0
     return vec
 
 
@@ -111,7 +119,7 @@ RULESETS = {
     "2p": RuleConfig(),
     "3p": RuleConfig(num_players=3),
     "4p": RuleConfig(num_players=4),
-    "4p_6slots": RuleConfig(num_players=4, max_slots=6),
+    "4p_known_match": RuleConfig(num_players=4, blind_match=False),
     "tiny": RuleConfig(
         num_players=2, max_slots=2, initial_slots=2, initial_peeks=1,
         powers_enabled=False, matching_enabled=False, penalty_enabled=False, max_turns=4,
@@ -154,3 +162,11 @@ def test_cached_helpers_return_independent_copies():
     dist = info.unseen_distribution()
     dist[:] = 0
     assert info.unseen_distribution().sum() > 0
+
+
+def test_flat_encoder_rejects_hands_larger_than_four_slots():
+    info = _played_infosets(RuleConfig(num_players=2, max_slots=6), steps=1)[0]
+    with pytest.raises(ValueError, match="4 slots"):
+        view_flat(info)
+    with pytest.raises(ValueError, match="4 slots"):
+        view_flat([info])

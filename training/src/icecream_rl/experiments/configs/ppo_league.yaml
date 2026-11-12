@@ -1,7 +1,7 @@
 # PPO against a league: seats 1.. are played by the learner itself, frozen past
 # snapshots of it, or the heuristic/random anchors, chosen per game.
 name: ppo_league
-rules: {num_players: 2, max_slots: 4}
+rules: {num_players: 4, max_slots: 4, blind_match: false}
 model: {name: gru_flat, hidden_dim: 256}
 # init_from: runs/imitation_heuristic/final.pt   # optional warm start
 algo:
