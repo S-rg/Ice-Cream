@@ -1,0 +1,19 @@
+# PPO against a league: seats 1.. are played by the learner itself, frozen past
+# snapshots of it, or the heuristic/random anchors, chosen per game.
+name: ppo_league
+rules: {num_players: 2, max_slots: 4}
+model: {name: gru_flat, hidden_dim: 256}
+# init_from: runs/imitation_heuristic/final.pt   # optional warm start
+algo:
+  name: ppo
+  num_envs: 16
+  rollout_steps: 64
+  lr: 0.0003
+  lr_schedule: cosine
+budget: {total_steps: 5000000}
+league:
+  snapshot_every: 250000
+  max_snapshots: 10
+  self_play_ratio: 0.5
+  historical_ratio: 0.3
+  anchor_ratio: 0.2

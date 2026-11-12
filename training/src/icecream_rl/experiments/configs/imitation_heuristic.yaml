@@ -1,0 +1,14 @@
+# Behavioural cloning of the heuristic bot. Use the result to warm-start RL:
+#   init_from: runs/imitation_heuristic/final.pt
+name: imitation_heuristic
+rules: {num_players: 2, max_slots: 4}
+model: {name: gru_flat, hidden_dim: 256}
+algo:
+  name: imitation
+  teacher: heuristic
+  num_envs: 16
+  rollout_steps: 32
+  lr: 0.001
+  batch_size: 256
+  updates_per_step: 4
+budget: {total_steps: 200000}

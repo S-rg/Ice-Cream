@@ -1,0 +1,18 @@
+# Neural Fictitious Self-Play. The average policy is the playable one; it is
+# stochastic, so evaluations sample from it (temperature 1).
+name: nfsp_2p
+rules: {num_players: 2, max_slots: 4}
+model: {name: flat_mlp, hidden_dim: 256}    # average-policy network
+algo:
+  name: nfsp
+  num_envs: 16
+  rollout_steps: 32
+  anticipatory_param: 0.1
+  reservoir_buffer_capacity: 20000
+  batch_size: 256
+  sl_learning_rate: 0.005
+  rl_learning_rate: 0.0001    # RLCard's default is 0.1, which is very high for Adam
+  q_epsilon_start: 0.06
+  q_epsilon_end: 0.0
+  q_epsilon_decay_steps: 1000000
+budget: {total_steps: 2000000}

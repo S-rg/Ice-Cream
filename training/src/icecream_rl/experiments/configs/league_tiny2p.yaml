@@ -1,0 +1,46 @@
+# Tree search against learning from play, on a small 2-player variant where
+# full-width methods (es_mccfr, deep_cfr) are practical: 2 cards each, no
+# powers, 4 turns (the rules of cfr_tiny.yaml).
+#
+# Tree-search learners (os_mccfr, es_mccfr, deep_cfr, escher) sit at the tables
+# and are rated, but learn from their own simulations: each round they get the
+# same number of engine steps the game-playing learners just used.
+#
+#   python -m icecream_rl.experiments.run league src/icecream_rl/experiments/configs/league_tiny2p.yaml
+name: league_tiny2p
+seed: 0
+rules:
+  num_players: 2
+  max_slots: 2
+  initial_slots: 2
+  initial_peeks: 1
+  powers_enabled: false
+  matching_enabled: false
+  penalty_enabled: false
+  max_turns: 4
+league:
+  num_envs: 32
+  steps_per_round: 16
+  budget_per_learner: 1000000
+  snapshot_every: 50
+  max_snapshots_per_learner: 3
+  anchors: [heuristic, random]
+  anchor_seat_prob: 0.2
+  snapshot_seat_prob: 0.2
+  checkpoint_every: 50
+  print_every: 20
+learners:
+  # Tree search (OpenSpiel-derived)
+  - {algo: {name: os_mccfr}}
+  - {algo: {name: es_mccfr}}
+  - algo: {name: deep_cfr, num_traversals: 20, learning_rate: 0.001}
+    model: {name: flat_mlp, hidden_dim: 128}
+  - algo: {name: escher, value_traversals: 64, regret_traversals: 128, value_net: [128, 128]}
+    model: {name: flat_mlp, hidden_dim: 128}
+  # Learning from play
+  - algo: {name: nfsp, rl_learning_rate: 0.0001}
+    model: {name: flat_mlp, hidden_dim: 128}
+  - algo: {name: dqn, lr: 0.0001, epsilon_decay_steps: 100000}
+    model: {name: flat_mlp, hidden_dim: 128}
+  - algo: {name: neurd, optimizer_str: adam, pi_learning_rate: 0.0003, critic_learning_rate: 0.001}
+    model: {name: flat_mlp, hidden_dim: 128}

@@ -1,0 +1,8745 @@
+{
+  "version": "1.0",
+  "metadata": {
+    "title": "4-Player Royal Rumble",
+    "timestamp": "2026-11-09T11:08:55.572426+00:00",
+    "seed": 101,
+    "num_players": 4,
+    "player_names": [
+      "Alice (Heuristic)",
+      "Bob (Heuristic)",
+      "Charlie (Random)",
+      "Diana (Random)"
+    ],
+    "winner": 0,
+    "winner_name": "Alice (Heuristic)",
+    "scores": [
+      17.0,
+      25.0,
+      19.0,
+      26.0
+    ],
+    "total_turns": 5,
+    "total_steps": 27
+  },
+  "rules": {
+    "num_players": 4,
+    "max_slots": 4,
+    "initial_slots": 4,
+    "initial_peeks": 2,
+    "powers_enabled": true,
+    "matching_enabled": true,
+    "match_self": true,
+    "penalty_enabled": true,
+    "stop_enabled": true,
+    "max_turns": 100,
+    "rule_hash": "1f675f1d"
+  },
+  "seed": 101,
+  "player_names": [
+    "Alice (Heuristic)",
+    "Bob (Heuristic)",
+    "Charlie (Random)",
+    "Diana (Random)"
+  ],
+  "actions": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      73
+    ],
+    [
+      2,
+      77
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      75
+    ],
+    [
+      3,
+      75
+    ],
+    [
+      0,
+      73
+    ],
+    [
+      1,
+      73
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      3,
+      75
+    ],
+    [
+      0,
+      73
+    ],
+    [
+      1,
+      73
+    ],
+    [
+      2,
+      76
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      73
+    ],
+    [
+      2,
+      74
+    ],
+    [
+      3,
+      74
+    ],
+    [
+      0,
+      73
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      74
+    ]
+  ],
+  "frames": [
+    {
+      "step": 0,
+      "turn": 0,
+      "phase": "TURN_START",
+      "phase_id": 0,
+      "current_player": 0,
+      "turn_actor": 0,
+      "action": null,
+      "action_player": null,
+      "action_name": null,
+      "action_detail": null,
+      "events": [],
+      "grids": [
+        [
+          12,
+          9,
+          6,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          9
+        ],
+        [
+          6,
+          12,
+          9,
+          6
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            6,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            9
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            6
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 36,
+      "discard": [],
+      "discard_top": -3,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        20.0,
+        31.0,
+        23.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          22.88,
+          23.76,
+          23.76,
+          23.76
+        ],
+        [
+          23.36,
+          27.68,
+          23.36,
+          23.36
+        ],
+        [
+          23.28,
+          23.28,
+          28.64,
+          23.28
+        ],
+        [
+          23.04,
+          23.04,
+          23.04,
+          31.52
+        ]
+      ]
+    },
+    {
+      "step": 1,
+      "turn": 0,
+      "phase": "PLACE",
+      "phase_id": 1,
+      "current_player": 0,
+      "turn_actor": 0,
+      "action": 0,
+      "action_player": 0,
+      "action_name": "DRAW",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "draw",
+          "player": 0,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          6,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          9
+        ],
+        [
+          6,
+          12,
+          9,
+          6
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            6,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            9
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            6
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 35,
+      "discard": [],
+      "discard_top": -3,
+      "drawn": 3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        20.0,
+        31.0,
+        23.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          22.96,
+          23.92,
+          23.92,
+          23.92
+        ],
+        [
+          23.36,
+          27.68,
+          23.36,
+          23.36
+        ],
+        [
+          23.28,
+          23.28,
+          28.64,
+          23.28
+        ],
+        [
+          23.04,
+          23.04,
+          23.04,
+          31.52
+        ]
+      ]
+    },
+    {
+      "step": 2,
+      "turn": 0,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 1,
+      "turn_actor": 0,
+      "action": 5,
+      "action_player": 0,
+      "action_name": "REPLACE",
+      "action_detail": {
+        "slot": 2
+      },
+      "events": [
+        {
+          "event_type": "replace",
+          "player": 0,
+          "target_player": null,
+          "slot": 2,
+          "target_slot": null,
+          "rank": 6,
+          "rank_str": "7",
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          9
+        ],
+        [
+          6,
+          12,
+          9,
+          6
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            9
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            6
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 35,
+      "discard": [
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        31.0,
+        23.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.96,
+          23.92,
+          23.92,
+          23.92
+        ],
+        [
+          23.27,
+          27.63,
+          23.27,
+          23.27
+        ],
+        [
+          23.18,
+          23.18,
+          28.59,
+          23.18
+        ],
+        [
+          22.94,
+          22.94,
+          22.94,
+          31.47
+        ]
+      ]
+    },
+    {
+      "step": 3,
+      "turn": 0,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 2,
+      "turn_actor": 0,
+      "action": 73,
+      "action_player": 1,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          9
+        ],
+        [
+          6,
+          12,
+          9,
+          6
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            9
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            6
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 35,
+      "discard": [
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        31.0,
+        23.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.96,
+          23.92,
+          23.92,
+          23.92
+        ],
+        [
+          23.27,
+          27.63,
+          23.27,
+          23.27
+        ],
+        [
+          23.18,
+          23.18,
+          28.59,
+          23.18
+        ],
+        [
+          22.94,
+          22.94,
+          22.94,
+          31.47
+        ]
+      ]
+    },
+    {
+      "step": 4,
+      "turn": 1,
+      "phase": "TURN_START",
+      "phase_id": 0,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 77,
+      "action_player": 2,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 3
+      },
+      "events": [
+        {
+          "event_type": "match_success",
+          "player": 2,
+          "target_player": null,
+          "slot": 3,
+          "target_slot": null,
+          "rank": 6,
+          "rank_str": "7",
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          9
+        ],
+        [
+          6,
+          12,
+          9,
+          -2
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            9
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 35,
+      "discard": [
+        6,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        31.0,
+        16.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.92,
+          23.83,
+          17.87,
+          23.83
+        ],
+        [
+          23.17,
+          27.58,
+          17.37,
+          23.17
+        ],
+        [
+          23.18,
+          23.18,
+          21.59,
+          23.18
+        ],
+        [
+          22.83,
+          22.83,
+          17.13,
+          31.42
+        ]
+      ]
+    },
+    {
+      "step": 5,
+      "turn": 1,
+      "phase": "PLACE",
+      "phase_id": 1,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 0,
+      "action_player": 1,
+      "action_name": "DRAW",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "draw",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          9
+        ],
+        [
+          6,
+          12,
+          9,
+          -2
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            9
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 34,
+      "discard": [
+        6,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": 3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        31.0,
+        16.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.92,
+          23.83,
+          17.87,
+          23.83
+        ],
+        [
+          23.32,
+          27.66,
+          17.49,
+          23.32
+        ],
+        [
+          23.18,
+          23.18,
+          21.59,
+          23.18
+        ],
+        [
+          22.83,
+          22.83,
+          17.13,
+          31.42
+        ]
+      ]
+    },
+    {
+      "step": 6,
+      "turn": 1,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 2,
+      "turn_actor": 1,
+      "action": 6,
+      "action_player": 1,
+      "action_name": "REPLACE",
+      "action_detail": {
+        "slot": 3
+      },
+      "events": [
+        {
+          "event_type": "replace",
+          "player": 1,
+          "target_player": null,
+          "slot": 3,
+          "target_slot": null,
+          "rank": 9,
+          "rank_str": "10",
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          9,
+          -2
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 34,
+      "discard": [
+        6,
+        6,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        16.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.74,
+          23.49,
+          17.62,
+          23.49
+        ],
+        [
+          23.32,
+          21.66,
+          17.49,
+          23.32
+        ],
+        [
+          22.83,
+          22.83,
+          21.42,
+          22.83
+        ],
+        [
+          22.47,
+          22.47,
+          16.85,
+          31.23
+        ]
+      ]
+    },
+    {
+      "step": 7,
+      "turn": 1,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 3,
+      "turn_actor": 1,
+      "action": 75,
+      "action_player": 2,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 1
+      },
+      "events": [
+        {
+          "event_type": "match_fail",
+          "player": 2,
+          "target_player": null,
+          "slot": 1,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        },
+        {
+          "event_type": "penalty_card",
+          "player": 2,
+          "target_player": null,
+          "slot": 3,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          9,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 33,
+      "discard": [
+        6,
+        6,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        24.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.74,
+          23.49,
+          23.49,
+          23.49
+        ],
+        [
+          23.32,
+          21.66,
+          23.32,
+          23.32
+        ],
+        [
+          22.83,
+          22.83,
+          27.13,
+          22.83
+        ],
+        [
+          22.47,
+          22.47,
+          22.47,
+          31.23
+        ]
+      ]
+    },
+    {
+      "step": 8,
+      "turn": 1,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 0,
+      "turn_actor": 1,
+      "action": 75,
+      "action_player": 3,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 1
+      },
+      "events": [
+        {
+          "event_type": "match_fail",
+          "player": 3,
+          "target_player": null,
+          "slot": 1,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          9,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 33,
+      "discard": [
+        6,
+        6,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        24.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.74,
+          23.49,
+          23.49,
+          23.49
+        ],
+        [
+          23.32,
+          21.66,
+          23.32,
+          23.32
+        ],
+        [
+          22.83,
+          22.83,
+          27.13,
+          22.83
+        ],
+        [
+          22.47,
+          22.47,
+          22.47,
+          31.23
+        ]
+      ]
+    },
+    {
+      "step": 9,
+      "turn": 1,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 73,
+      "action_player": 0,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 0,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          9,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 33,
+      "discard": [
+        6,
+        6,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        24.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.74,
+          23.49,
+          23.49,
+          23.49
+        ],
+        [
+          23.32,
+          21.66,
+          23.32,
+          23.32
+        ],
+        [
+          22.83,
+          22.83,
+          27.13,
+          22.83
+        ],
+        [
+          22.47,
+          22.47,
+          22.47,
+          31.23
+        ]
+      ]
+    },
+    {
+      "step": 10,
+      "turn": 2,
+      "phase": "TURN_START",
+      "phase_id": 0,
+      "current_player": 2,
+      "turn_actor": 2,
+      "action": 73,
+      "action_player": 1,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          9,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 33,
+      "discard": [
+        6,
+        6,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        24.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.74,
+          23.49,
+          23.49,
+          23.49
+        ],
+        [
+          23.32,
+          21.66,
+          23.32,
+          23.32
+        ],
+        [
+          22.83,
+          22.83,
+          27.13,
+          22.83
+        ],
+        [
+          22.47,
+          22.47,
+          22.47,
+          31.23
+        ]
+      ]
+    },
+    {
+      "step": 11,
+      "turn": 2,
+      "phase": "PLACE",
+      "phase_id": 1,
+      "current_player": 2,
+      "turn_actor": 2,
+      "action": 0,
+      "action_player": 2,
+      "action_name": "DRAW",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "draw",
+          "player": 2,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          9,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            9,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 32,
+      "discard": [
+        6,
+        6,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": 11,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        24.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.74,
+          23.49,
+          23.49,
+          23.49
+        ],
+        [
+          23.32,
+          21.66,
+          23.32,
+          23.32
+        ],
+        [
+          22.3,
+          22.3,
+          26.72,
+          22.3
+        ],
+        [
+          22.47,
+          22.47,
+          22.47,
+          31.23
+        ]
+      ]
+    },
+    {
+      "step": 12,
+      "turn": 2,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 3,
+      "turn_actor": 2,
+      "action": 5,
+      "action_player": 2,
+      "action_name": "REPLACE",
+      "action_detail": {
+        "slot": 2
+      },
+      "events": [
+        {
+          "event_type": "replace",
+          "player": 2,
+          "target_player": null,
+          "slot": 2,
+          "target_slot": null,
+          "rank": 9,
+          "rank_str": "10",
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 32,
+      "discard": [
+        6,
+        6,
+        9,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.57,
+          23.13,
+          23.13,
+          23.13
+        ],
+        [
+          22.96,
+          21.48,
+          22.96,
+          22.96
+        ],
+        [
+          22.3,
+          22.3,
+          28.72,
+          22.3
+        ],
+        [
+          22.09,
+          22.09,
+          22.09,
+          31.04
+        ]
+      ]
+    },
+    {
+      "step": 13,
+      "turn": 2,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 0,
+      "turn_actor": 2,
+      "action": 75,
+      "action_player": 3,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 1
+      },
+      "events": [
+        {
+          "event_type": "match_fail",
+          "player": 3,
+          "target_player": null,
+          "slot": 1,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 32,
+      "discard": [
+        6,
+        6,
+        9,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.57,
+          23.13,
+          23.13,
+          23.13
+        ],
+        [
+          22.96,
+          21.48,
+          22.96,
+          22.96
+        ],
+        [
+          22.3,
+          22.3,
+          28.72,
+          22.3
+        ],
+        [
+          22.09,
+          22.09,
+          22.09,
+          31.04
+        ]
+      ]
+    },
+    {
+      "step": 14,
+      "turn": 2,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 1,
+      "turn_actor": 2,
+      "action": 73,
+      "action_player": 0,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 0,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 32,
+      "discard": [
+        6,
+        6,
+        9,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.57,
+          23.13,
+          23.13,
+          23.13
+        ],
+        [
+          22.96,
+          21.48,
+          22.96,
+          22.96
+        ],
+        [
+          22.3,
+          22.3,
+          28.72,
+          22.3
+        ],
+        [
+          22.09,
+          22.09,
+          22.09,
+          31.04
+        ]
+      ]
+    },
+    {
+      "step": 15,
+      "turn": 2,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 2,
+      "turn_actor": 2,
+      "action": 73,
+      "action_player": 1,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 32,
+      "discard": [
+        6,
+        6,
+        9,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.57,
+          23.13,
+          23.13,
+          23.13
+        ],
+        [
+          22.96,
+          21.48,
+          22.96,
+          22.96
+        ],
+        [
+          22.3,
+          22.3,
+          28.72,
+          22.3
+        ],
+        [
+          22.09,
+          22.09,
+          22.09,
+          31.04
+        ]
+      ]
+    },
+    {
+      "step": 16,
+      "turn": 3,
+      "phase": "TURN_START",
+      "phase_id": 0,
+      "current_player": 3,
+      "turn_actor": 3,
+      "action": 76,
+      "action_player": 2,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 2
+      },
+      "events": [
+        {
+          "event_type": "match_fail",
+          "player": 2,
+          "target_player": null,
+          "slot": 2,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 32,
+      "discard": [
+        6,
+        6,
+        9,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": null,
+      "turns_left": null,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.57,
+          23.13,
+          23.13,
+          23.13
+        ],
+        [
+          22.96,
+          21.48,
+          22.96,
+          22.96
+        ],
+        [
+          22.3,
+          22.3,
+          28.72,
+          22.3
+        ],
+        [
+          22.09,
+          22.09,
+          22.09,
+          31.04
+        ]
+      ]
+    },
+    {
+      "step": 17,
+      "turn": 4,
+      "phase": "TURN_START",
+      "phase_id": 0,
+      "current_player": 0,
+      "turn_actor": 0,
+      "action": 1,
+      "action_player": 3,
+      "action_name": "STOP",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "stop_called",
+          "player": 3,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 32,
+      "discard": [
+        6,
+        6,
+        9,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 2,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.57,
+          23.13,
+          23.13,
+          23.13
+        ],
+        [
+          22.96,
+          21.48,
+          22.96,
+          22.96
+        ],
+        [
+          22.3,
+          22.3,
+          28.72,
+          22.3
+        ],
+        [
+          22.09,
+          22.09,
+          22.09,
+          31.04
+        ]
+      ]
+    },
+    {
+      "step": 18,
+      "turn": 4,
+      "phase": "PLACE",
+      "phase_id": 1,
+      "current_player": 0,
+      "turn_actor": 0,
+      "action": 0,
+      "action_player": 0,
+      "action_name": "DRAW",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "draw",
+          "player": 0,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 31,
+      "discard": [
+        6,
+        6,
+        9,
+        9
+      ],
+      "discard_top": 9,
+      "drawn": 4,
+      "stop_caller": 3,
+      "turns_left": 2,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.6,
+          23.2,
+          23.2,
+          23.2
+        ],
+        [
+          22.96,
+          21.48,
+          22.96,
+          22.96
+        ],
+        [
+          22.3,
+          22.3,
+          28.72,
+          22.3
+        ],
+        [
+          22.09,
+          22.09,
+          22.09,
+          31.04
+        ]
+      ]
+    },
+    {
+      "step": 19,
+      "turn": 4,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 1,
+      "turn_actor": 0,
+      "action": 2,
+      "action_player": 0,
+      "action_name": "DISCARD",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "discard",
+          "player": 0,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": 4,
+          "rank_str": "5",
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 31,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4
+      ],
+      "discard_top": 4,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 2,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.6,
+          23.2,
+          23.2,
+          23.2
+        ],
+        [
+          23.02,
+          21.51,
+          23.02,
+          23.02
+        ],
+        [
+          22.35,
+          22.35,
+          28.76,
+          22.35
+        ],
+        [
+          22.13,
+          22.13,
+          22.13,
+          31.07
+        ]
+      ]
+    },
+    {
+      "step": 20,
+      "turn": 4,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 2,
+      "turn_actor": 0,
+      "action": 73,
+      "action_player": 1,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 31,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4
+      ],
+      "discard_top": 4,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 2,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.6,
+          23.2,
+          23.2,
+          23.2
+        ],
+        [
+          23.02,
+          21.51,
+          23.02,
+          23.02
+        ],
+        [
+          22.35,
+          22.35,
+          28.76,
+          22.35
+        ],
+        [
+          22.13,
+          22.13,
+          22.13,
+          31.07
+        ]
+      ]
+    },
+    {
+      "step": 21,
+      "turn": 4,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 3,
+      "turn_actor": 0,
+      "action": 74,
+      "action_player": 2,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 0
+      },
+      "events": [
+        {
+          "event_type": "match_fail",
+          "player": 2,
+          "target_player": null,
+          "slot": 0,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 31,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4
+      ],
+      "discard_top": 4,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 2,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.6,
+          23.2,
+          23.2,
+          23.2
+        ],
+        [
+          23.02,
+          21.51,
+          23.02,
+          23.02
+        ],
+        [
+          22.35,
+          22.35,
+          28.76,
+          22.35
+        ],
+        [
+          22.13,
+          22.13,
+          22.13,
+          31.07
+        ]
+      ]
+    },
+    {
+      "step": 22,
+      "turn": 4,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 0,
+      "turn_actor": 0,
+      "action": 74,
+      "action_player": 3,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 0
+      },
+      "events": [
+        {
+          "event_type": "match_fail",
+          "player": 3,
+          "target_player": null,
+          "slot": 0,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 31,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4
+      ],
+      "discard_top": 4,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 2,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.6,
+          23.2,
+          23.2,
+          23.2
+        ],
+        [
+          23.02,
+          21.51,
+          23.02,
+          23.02
+        ],
+        [
+          22.35,
+          22.35,
+          28.76,
+          22.35
+        ],
+        [
+          22.13,
+          22.13,
+          22.13,
+          31.07
+        ]
+      ]
+    },
+    {
+      "step": 23,
+      "turn": 5,
+      "phase": "TURN_START",
+      "phase_id": 0,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 73,
+      "action_player": 0,
+      "action_name": "PASS",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "pass",
+          "player": 0,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 31,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4
+      ],
+      "discard_top": 4,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 1,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.6,
+          23.2,
+          23.2,
+          23.2
+        ],
+        [
+          23.02,
+          21.51,
+          23.02,
+          23.02
+        ],
+        [
+          22.35,
+          22.35,
+          28.76,
+          22.35
+        ],
+        [
+          22.13,
+          22.13,
+          22.13,
+          31.07
+        ]
+      ]
+    },
+    {
+      "step": 24,
+      "turn": 5,
+      "phase": "PLACE",
+      "phase_id": 1,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 0,
+      "action_player": 1,
+      "action_name": "DRAW",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "draw",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 30,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4
+      ],
+      "discard_top": 4,
+      "drawn": 6,
+      "stop_caller": 3,
+      "turns_left": 1,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.6,
+          23.2,
+          23.2,
+          23.2
+        ],
+        [
+          22.91,
+          21.45,
+          22.91,
+          22.91
+        ],
+        [
+          22.35,
+          22.35,
+          28.76,
+          22.35
+        ],
+        [
+          22.13,
+          22.13,
+          22.13,
+          31.07
+        ]
+      ]
+    },
+    {
+      "step": 25,
+      "turn": 5,
+      "phase": "POWER_PEEK_OWN",
+      "phase_id": 2,
+      "current_player": 1,
+      "turn_actor": 1,
+      "action": 2,
+      "action_player": 1,
+      "action_name": "DISCARD",
+      "action_detail": {},
+      "events": [
+        {
+          "event_type": "discard",
+          "player": 1,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": 6,
+          "rank_str": "7",
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 30,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 1,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.55,
+          23.09,
+          23.09,
+          23.09
+        ],
+        [
+          22.91,
+          21.45,
+          22.91,
+          22.91
+        ],
+        [
+          22.22,
+          22.22,
+          28.67,
+          22.22
+        ],
+        [
+          22.0,
+          22.0,
+          22.0,
+          31.0
+        ]
+      ]
+    },
+    {
+      "step": 26,
+      "turn": 5,
+      "phase": "REACT",
+      "phase_id": 7,
+      "current_player": 2,
+      "turn_actor": 1,
+      "action": 7,
+      "action_player": 1,
+      "action_name": "PEEK_OWN",
+      "action_detail": {
+        "slot": 0
+      },
+      "events": [
+        {
+          "event_type": "peek_own",
+          "player": 1,
+          "target_player": null,
+          "slot": 0,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          6,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            3,
+            -1,
+            5,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 30,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 1,
+      "is_terminal": false,
+      "scores": [
+        17.0,
+        25.0,
+        26.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.55,
+          23.09,
+          23.09,
+          23.09
+        ],
+        [
+          23.07,
+          19.77,
+          23.07,
+          23.07
+        ],
+        [
+          22.22,
+          22.22,
+          28.67,
+          22.22
+        ],
+        [
+          22.0,
+          22.0,
+          22.0,
+          31.0
+        ]
+      ]
+    },
+    {
+      "step": 27,
+      "turn": 5,
+      "phase": "TERMINAL",
+      "phase_id": 8,
+      "current_player": 2,
+      "turn_actor": 1,
+      "action": 74,
+      "action_player": 2,
+      "action_name": "MATCH",
+      "action_detail": {
+        "slot": 0
+      },
+      "events": [
+        {
+          "event_type": "match_success",
+          "player": 2,
+          "target_player": null,
+          "slot": 0,
+          "target_slot": null,
+          "rank": 6,
+          "rank_str": "7",
+          "message": ""
+        },
+        {
+          "event_type": "game_end",
+          "player": 2,
+          "target_player": null,
+          "slot": null,
+          "target_slot": null,
+          "rank": null,
+          "rank_str": null,
+          "message": ""
+        }
+      ],
+      "grids": [
+        [
+          12,
+          9,
+          3,
+          3
+        ],
+        [
+          3,
+          10,
+          5,
+          3
+        ],
+        [
+          -2,
+          12,
+          11,
+          7
+        ],
+        [
+          2,
+          2,
+          8,
+          10
+        ]
+      ],
+      "known": [
+        [
+          [
+            -1,
+            -1,
+            3,
+            3
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            3,
+            -1,
+            5,
+            3
+          ],
+          [
+            -2,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -1,
+            11,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -2,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            8,
+            10
+          ]
+        ]
+      ],
+      "peeked_by": [
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ],
+          [
+            false,
+            true,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            true,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        [
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ]
+        ]
+      ],
+      "draw_pile_count": 30,
+      "discard": [
+        6,
+        6,
+        9,
+        9,
+        4,
+        6,
+        6
+      ],
+      "discard_top": 6,
+      "drawn": -3,
+      "stop_caller": 3,
+      "turns_left": 0,
+      "is_terminal": true,
+      "scores": [
+        17.0,
+        25.0,
+        19.0,
+        26.0
+      ],
+      "expected_scores": [
+        [
+          19.49,
+          22.98,
+          17.23,
+          22.98
+        ],
+        [
+          22.95,
+          19.74,
+          17.21,
+          22.95
+        ],
+        [
+          22.09,
+          22.09,
+          23.05,
+          22.09
+        ],
+        [
+          21.86,
+          21.86,
+          16.4,
+          30.93
+        ]
+      ]
+    }
+  ]
+}

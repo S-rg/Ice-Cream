@@ -1,0 +1,32 @@
+name: lstm_flat_ppo
+rules:
+  num_players: 2
+  max_slots: 4
+  powers_enabled: true
+  matching_enabled: true
+  penalty_enabled: true
+  stop_enabled: true
+  max_turns: 100
+
+model:
+  name: lstm_flat
+  hidden_dim: 256
+  activation: relu
+  dropout: 0.05
+
+algo:
+  name: ppo
+  lr: 0.0003
+  lr_schedule: linear_decay
+  optimizer_type: adam
+  num_envs: 16
+  rollout_steps: 32
+  epochs: 4
+  clip_eps: 0.2
+
+budget:
+  total_steps: 50000
+
+eval:
+  suite: core2p
+  duplicate: true

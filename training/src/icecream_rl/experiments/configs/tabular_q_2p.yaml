@@ -1,0 +1,11 @@
+# Tabular Q-learning on a coarse abstract state (phase, expected scores, drawn card).
+name: tabular_q_2p
+rules: {num_players: 2, max_slots: 4}
+algo:
+  name: tabular_q
+  num_envs: 16
+  rollout_steps: 32
+  lr: 0.1
+  gamma: 1.0
+  epsilon: 0.1
+budget: {total_steps: 500000}

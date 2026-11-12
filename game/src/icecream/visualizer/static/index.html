@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ice Cream Card Game Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <div class="logo">
+          <span class="logo-icon">🍦</span>
+          <span class="logo-text">Ice Cream</span>
+          <span class="version-tag">Visualizer</span>
+        </div>
+        <div class="mode-tabs">
+          <button id="tab-live" class="tab-btn active">🎮 Live Play</button>
+          <button id="tab-replay" class="tab-btn">⏪ Replay & Playback</button>
+        </div>
+      </div>
+
+      <div class="nav-center">
+        <div class="perspective-box">
+          <label for="perspective-select">👁️ Perspective:</label>
+          <select id="perspective-select">
+            <option value="-1">Omniscient (God Mode)</option>
+            <option value="0" selected>Player 0 (You)</option>
+            <option value="1">Player 1</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <button id="btn-new-game" class="btn btn-secondary">⚡ New Game</button>
+        <button id="btn-save-game" class="btn btn-secondary" title="Save this game to replays">💾 Save Game</button>
+        <button id="btn-replays-menu" class="btn btn-outline" title="Browse saved games">📁 Saved Games</button>
+        <button id="btn-toggle-log" class="btn btn-icon" title="Toggle Sidebar">📜</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Card Table / Center Stage -->
+      <main class="table-area">
+        <!-- Turn & Phase Banner -->
+        <div class="game-status-bar">
+          <div class="status-left">
+            <span id="turn-badge" class="badge badge-info">Turn 1</span>
+            <span id="phase-badge" class="badge badge-purple">TURN_START</span>
+            <span id="actor-badge" class="badge badge-green">Player 0 Acting</span>
+          </div>
+          <div id="stop-announcement" class="stop-banner hidden">
+            🚨 STOP CALLED by <span id="stop-caller-name">Player 0</span> (<span id="stop-turns-left">1</span> turns left)
+          </div>
+          <div class="status-right">
+            <span id="seed-badge" class="badge badge-subtle">Seed: 42</span>
+          </div>
+        </div>
+
+        <!-- Opponents Grids (Top Row) -->
+        <section id="opponents-container" class="opponents-row">
+          <!-- Dynamically populated opponent seats -->
+        </section>
+
+        <!-- Central Field: Draw Pile, Drawn Card, Discard Pile -->
+        <section class="center-field">
+          <!-- Draw Pile -->
+          <div class="field-slot deck-slot">
+            <div class="slot-label">Draw Pile</div>
+            <div id="draw-pile" class="card card-back stackable" title="Click to Draw if legal">
+              <div class="deck-count-badge" id="deck-count">44</div>
+              <div class="card-inner-pattern">🍦</div>
+            </div>
+          </div>
+
+          <!-- Drawn Card (Active in PLACE phase) -->
+          <div class="field-slot drawn-slot">
+            <div class="slot-label">Drawn Card</div>
+            <div id="drawn-card-container">
+              <div class="card card-empty" id="drawn-card">
+                <span class="placeholder-text">None</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Discard Pile -->
+          <div class="field-slot discard-slot">
+            <div class="slot-label">Discard Pile (<span id="discard-count">0</span>)</div>
+            <div id="discard-card-container" title="Click to view discard history">
+              <div class="card card-empty" id="discard-card">
+                <span class="placeholder-text">Empty</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Player 0 / Active Player Grid -->
+        <section class="player-main-area">
+          <div class="player-header">
+            <div class="player-identity">
+              <span class="player-avatar">👤</span>
+              <span id="player0-name" class="player-name">Player 0 (You)</span>
+              <span id="player0-score-badge" class="score-badge">Score: 0</span>
+              <span id="player0-expected-badge" class="expected-badge">Expected: 0.0</span>
+            </div>
+            <div id="player-turn-indicator" class="turn-indicator pulsing">YOUR TURN</div>
+          </div>
+
+          <!-- 2x2 Grid + Penalty Slots -->
+          <div id="player0-grid" class="cards-grid">
+            <!-- Dynamically populated 4-6 card slots -->
+          </div>
+        </section>
+
+        <!-- Live Controls / Actions Tray -->
+        <section id="live-controls-bar" class="controls-bar">
+          <div id="bot-controls" class="control-group hidden">
+            <button id="btn-bot-step" class="btn btn-primary">▶ Step Bot</button>
+            <button id="btn-bot-auto" class="btn btn-secondary">⚡ Auto Play Bots</button>
+            <div class="speed-control">
+              <label for="bot-speed">Bot Speed:</label>
+              <input type="range" id="bot-speed" min="100" max="1500" step="100" value="400">
+              <span id="bot-speed-val">0.4s</span>
+            </div>
+          </div>
+
+          <div id="human-actions" class="control-group">
+            <div class="action-instruction" id="action-prompt">Choose an action below:</div>
+            <div id="action-buttons-list" class="action-buttons-grid">
+              <!-- Dynamically populated action buttons -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Replay Scrubber (Shown in Replay Mode) -->
+        <section id="replay-controls-bar" class="replay-bar hidden">
+          <div class="timeline-container">
+            <input type="range" id="replay-scrubber" min="0" max="0" value="0">
+            <div class="step-counter">
+              Step <span id="cur-step">0</span> / <span id="max-step">0</span>
+            </div>
+          </div>
+
+          <div class="replay-btn-row">
+            <button id="btn-scrub-start" class="btn btn-icon" title="Jump to start">⏮</button>
+            <button id="btn-scrub-prev" class="btn btn-icon" title="Step backward">◀</button>
+            <button id="btn-scrub-play" class="btn btn-primary btn-play">▶ Play</button>
+            <button id="btn-scrub-next" class="btn btn-icon" title="Step forward">▶</button>
+            <button id="btn-scrub-end" class="btn btn-icon" title="Jump to end">⏭</button>
+
+            <div class="speed-selector">
+              <label for="replay-speed">Speed:</label>
+              <select id="replay-speed">
+                <option value="1500">0.25x</option>
+                <option value="800">0.5x</option>
+                <option value="400" selected>1.0x</option>
+                <option value="200">2.0x</option>
+                <option value="80">4.0x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-summary-box" id="replay-action-summary">
+            <span class="step-label">Step 0:</span> Initial Grid Layout
+          </div>
+        </section>
+      </main>
+
+      <!-- Sidebar: Event Log, Scoreboard, Discard Tracker -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-tabs">
+          <button class="side-tab active" data-tab="log">Action Feed</button>
+          <button class="side-tab" data-tab="discard">Discards</button>
+          <button class="side-tab" data-tab="rules">Rules & Info</button>
+        </div>
+
+        <div class="sidebar-content">
+          <!-- Feed Tab -->
+          <div id="tab-content-log" class="tab-pane active">
+            <div class="pane-header">
+              <span>Event & Action History</span>
+              <button id="btn-clear-log" class="btn-tiny">Clear</button>
+            </div>
+            <div id="events-log-list" class="log-list">
+              <!-- Dynamically populated event cards -->
+            </div>
+          </div>
+
+          <!-- Discard Pile Tracker Tab -->
+          <div id="tab-content-discard" class="tab-pane">
+            <div class="pane-header">Rank Tracker (4 of each)</div>
+            <div id="discard-matrix" class="discard-matrix">
+              <!-- 13 ranks A-K with counters -->
+            </div>
+          </div>
+
+          <!-- Rules & Info Tab -->
+          <div id="tab-content-rules" class="tab-pane">
+            <div class="pane-header">Game Configuration</div>
+            <div id="rules-info-box" class="info-table"></div>
+            <div class="powers-reference">
+              <h4>Power Cards Reference</h4>
+              <ul>
+                <li><strong>7, 8</strong>: Peek at one of your own cards</li>
+                <li><strong>9, 10</strong>: Peek at one opponent's card</li>
+                <li><strong>J (Jack)</strong>: Blind swap 1 of your cards with an opponent's card</li>
+                <li><strong>Q (Queen)</strong>: Peek at 1 of your cards & 1 opponent card, then decide to swap or keep</li>
+                <li><strong>K (King)</strong>: Worth <strong>-1 points</strong> (Best card in the game!)</li>
+                <li><strong>A (Ace)</strong>: Worth 1 point</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Modals -->
+    <!-- New Game Modal -->
+    <div id="modal-new-game" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3>⚡ Configure New Game</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Number of Players:</label>
+            <select id="cfg-players">
+              <option value="2" selected>2 Players</option>
+              <option value="3">3 Players</option>
+              <option value="4">4 Players</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="player-types-group">
+            <label>Players Setup:</label>
+            <div id="player-rows" class="player-config-rows">
+              <!-- Dynamically generated player rows -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Rule Variants:</label>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" id="cfg-powers" checked> Power Cards (7-Q)</label>
+              <label><input type="checkbox" id="cfg-matching" checked> Card Matching</label>
+              <label><input type="checkbox" id="cfg-stop" checked> STOP Action</label>
+              <label><input type="checkbox" id="cfg-penalty"> Wrong Match Penalty Slot</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Seed (optional):</label>
+            <div class="seed-input-row">
+              <input type="number" id="cfg-seed" placeholder="Random seed">
+              <button id="btn-rand-seed" class="btn btn-tiny">🎲 Random</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-start-game-submit" class="btn btn-primary">Start Game</button>
+          <button class="btn btn-secondary modal-close">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Games Modal -->
+    <div id="modal-saved-games" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-dialog modal-wide">
+        <div class="modal-header">
+          <h3>📁 Saved Games & Replays</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="upload-section">
+            <label class="btn btn-outline file-upload-btn">
+              ⬆️ Upload Game JSON
+              <input type="file" id="replay-file-input" accept=".json" style="display:none;">
+            </label>
+            <span class="upload-hint">Upload any recorded Ice Cream replay file to view it</span>
+          </div>
+
+          <div class="replays-table-container">
+            <table class="replays-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Players</th>
+                  <th>Winner</th>
+                  <th>Steps</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="replays-table-body">
+                <!-- Populated via API -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary modal-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="modal-game-over" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3>🎉 Game Finished!</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body text-center">
+          <div id="winner-banner" class="winner-trophy">
+            <div class="trophy-icon">🏆</div>
+            <div id="winner-text" class="winner-title">Player 0 Wins!</div>
+          </div>
+          <div id="final-scores-table" class="final-scores-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-save-from-over" class="btn btn-secondary">💾 Save Replay</button>
+          <button id="btn-rematch" class="btn btn-primary">🔄 Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

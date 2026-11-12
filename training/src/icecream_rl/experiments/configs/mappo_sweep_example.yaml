@@ -1,0 +1,33 @@
+name: mappo_hparam_sweep
+
+base_config:
+  name: mappo_candidate
+  rules:
+    num_players: 2
+    max_slots: 4
+    powers_enabled: true
+    matching_enabled: true
+    penalty_enabled: true
+    stop_enabled: true
+    max_turns: 100
+
+  model:
+    name: gru_flat
+    hidden_dim: 128
+
+  algo:
+    name: mappo
+    shared_policy: true
+    lr: 0.0003
+    num_envs: 8
+    rollout_steps: 16
+    epochs: 2
+    clip_eps: 0.2
+
+  budget:
+    total_steps: 2000
+
+search_space:
+  model.hidden_dim: [128, 256]
+  algo.lr: [0.0001, 0.0003, 0.001]
+  algo.clip_eps: [0.1, 0.2]

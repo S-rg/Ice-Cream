@@ -1,0 +1,34 @@
+name: mappo_gru_flat
+rules:
+  num_players: 2
+  max_slots: 4
+  powers_enabled: true
+  matching_enabled: true
+  penalty_enabled: true
+  stop_enabled: true
+  max_turns: 100
+
+model:
+  name: gru_flat
+  hidden_dim: 256
+
+algo:
+  name: mappo
+  shared_policy: true
+  lr: 0.0003
+  lr_schedule: constant
+  optimizer_type: adam
+  num_envs: 16
+  rollout_steps: 32
+  epochs: 4
+  clip_eps: 0.2
+  clip_val_loss: true
+  c_v: 0.5
+  c_e: 0.01
+
+budget:
+  total_steps: 50000
+
+eval:
+  suite: core2p
+  duplicate: true
