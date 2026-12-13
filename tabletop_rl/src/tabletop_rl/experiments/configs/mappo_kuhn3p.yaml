@@ -1,0 +1,17 @@
+# MAPPO on three-player Kuhn poker: per-seat actors, a centralised critic on the full state.
+name: mappo_kuhn3p
+seed: 0
+game: {id: kuhn_poker, num_players: 3}
+max_steps: 500_000
+model:
+  encoder: {type: mlp, hidden: [64, 64]}
+algo:
+  name: mappo
+  shared_policy: false
+  num_envs: 32
+  rollout_steps: 32
+  lr: 1.0e-3
+eval:
+  every: 100_000
+  deals: 200
+  against: [random]

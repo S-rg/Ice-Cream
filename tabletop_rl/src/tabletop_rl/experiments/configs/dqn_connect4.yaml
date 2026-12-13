@@ -1,0 +1,19 @@
+# Double DQN on Connect Four against a fixed pool of opponents.
+name: dqn_connect4
+seed: 0
+game: connect_four
+max_steps: 1_000_000
+model:
+  encoder: {type: cnn, channels: 32, res_blocks: 2}
+  critic: {encoder: shared, heads: [{type: q}]}
+algo:
+  name: dqn
+  shared_policy: true
+  num_envs: 16
+opponents:
+  type: fixed
+  agents: [random, first_legal, "mcts:simulations=20"]
+eval:
+  every: 100_000
+  deals: 50
+  against: [random, "mcts:simulations=50"]

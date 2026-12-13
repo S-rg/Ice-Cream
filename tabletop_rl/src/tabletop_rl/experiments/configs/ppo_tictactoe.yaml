@@ -1,0 +1,18 @@
+# PPO self-play on tic-tac-toe: about a minute on a laptop CPU.
+name: ppo_tictactoe
+seed: 0
+game: tictactoe
+max_steps: 150_000
+model:
+  encoder: {type: mlp, hidden: [128, 128]}
+algo:
+  name: ppo
+  lr: 1.0e-3
+  num_envs: 32
+  rollout_steps: 32
+eval:
+  every: 50_000
+  deals: 50
+  against: [random]
+train:
+  ckpt_every: 50_000

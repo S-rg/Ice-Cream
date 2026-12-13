@@ -31,3 +31,5 @@ tabletop_rl = ["py.typed", "experiments/configs/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: learning-quality tests that take minutes (run with: pytest -m slow)"]

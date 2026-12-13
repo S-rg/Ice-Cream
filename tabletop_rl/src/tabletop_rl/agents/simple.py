@@ -102,33 +102,47 @@ class NeuralAgent(BatchedAgent):
 
 @register_agent("table")
 class TablePolicyAgent(Agent):
-    """Plays a table ``{infostate_key: probabilities}`` (CFR average policies, tabular Q).
+    """Plays a table ``{state key: probabilities}`` (CFR average policies) or ``{state key: Q-values}``
+    (``values_are_q=True``: plays the best legal action).
 
-    Unknown information states fall back to uniform. Needs the game's ``infostate_key``.
+    Keys are the game's ``infostate_key`` (``key="infostate"``, the default) or a hash of the
+    observation (``key="observation"``, see :func:`tabletop_rl.algos.tabular_q.obs_key`). Unknown
+    states fall back to uniform.
     """
 
     caps = AgentCaps(needs_game=True)
 
     def __init__(self, table: Mapping[str, np.ndarray], temperature: float = 1.0, greedy: bool = False,
-                 name: str = "table") -> None:
+                 name: str = "table", key: str = "infostate", values_are_q: bool = False) -> None:
         self.table = table
         self.temperature = temperature
-        self.greedy = greedy or temperature <= 0
+        self.values_are_q = values_are_q
+        self.greedy = greedy or temperature <= 0 or values_are_q
+        self.key = key
         self.name = name
 
+    def _key(self, obs, ctx) -> str:
+        if self.key == "observation":
+            from tabletop_rl.algos.tabular_q import obs_key
+
+            return obs_key(ctx.spec.obs_space, obs)
+        return ctx.game.infostate_key(ctx.player)
+
     def action_probs(self, obs, mask, ctx):
-        key = ctx.game.infostate_key(ctx.player)
-        p = self.table.get(key)
+        p = self.table.get(self._key(obs, ctx))
         legal = mask.astype(np.float64)
         if p is None:
             return legal / legal.sum()
-        p = np.asarray(p, dtype=np.float64) * legal
+        p = np.asarray(p, dtype=np.float64)
+        if self.greedy:
+            score = np.where(mask, p, -np.inf)
+            best = np.flatnonzero(score == score.max())
+            q = np.zeros_like(p)
+            q[best] = 1.0 / len(best)
+            return q
+        p = p * legal
         if p.sum() <= 0:
             return legal / legal.sum()
-        if self.greedy:
-            q = np.zeros_like(p)
-            q[int(np.argmax(np.where(mask, p, -np.inf)))] = 1.0
-            return q
         return p / p.sum()
 
     def act(self, obs, mask, ctx):

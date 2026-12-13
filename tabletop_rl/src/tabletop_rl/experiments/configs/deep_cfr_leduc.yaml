@@ -1,0 +1,17 @@
+# Deep CFR on Leduc poker: advantage networks and a strategy network.
+name: deep_cfr_leduc
+game: leduc_poker
+max_steps: 3_000_000
+model:
+  encoder: {type: mlp, hidden: [128, 128]}
+algo:
+  name: deep_cfr
+  num_traversals: 100
+  learning_rate: 1.0e-3
+  batch_size_advantage: 512
+  batch_size_strategy: 512
+eval:
+  every: 300_000
+  deals: 100
+  against: [random]
+  exploitability: true

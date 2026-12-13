@@ -1,0 +1,10 @@
+# CFR+ on Kuhn poker: converges to the Nash equilibrium (game value -1/18) in seconds.
+name: cfr_kuhn
+game: kuhn_poker
+max_steps: 60_000      # engine steps; one iteration is about 114
+algo: {name: cfr_plus}
+eval:
+  every: 10_000
+  deals: 200
+  against: [random]
+  exploitability: true

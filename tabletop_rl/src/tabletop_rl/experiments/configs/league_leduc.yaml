@@ -1,0 +1,20 @@
+# A population league on Leduc poker: three different learners trained against each other and anchors.
+name: league_leduc
+seed: 0
+game: leduc_poker
+league:
+  rounds: 200
+  budget_per_learner: 20_000     # engine steps per learner per round
+  games_per_round: 200
+  anchors: [random]
+  snapshot_every: 20
+  max_snapshots: 6
+learners:
+  - id: ppo
+    algo: {name: ppo, lr: 1.0e-3, num_envs: 16}
+    model: {encoder: {type: mlp, hidden: [64, 64]}}
+  - id: nfsp
+    algo: {name: nfsp, num_envs: 16}
+    model: {encoder: {type: mlp, hidden: [64]}}
+  - id: mccfr
+    algo: {name: os_mccfr}

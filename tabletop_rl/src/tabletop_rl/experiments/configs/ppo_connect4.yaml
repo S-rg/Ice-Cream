@@ -1,0 +1,28 @@
+# PPO with a residual CNN on Connect Four, against a snapshot league plus anchors.
+name: ppo_connect4
+seed: 0
+game: connect_four
+max_steps: 3_000_000
+model:
+  encoder: {type: cnn, channels: 64, res_blocks: 4}
+  critic: default
+algo:
+  name: ppo
+  lr: 3.0e-4
+  num_envs: 64
+  rollout_steps: 64
+  epochs: 4
+opponents:
+  type: league
+  agents: [random, "mcts:simulations=50"]
+  snapshot_every: 250_000
+  max_snapshots: 8
+  self_play_ratio: 0.6
+  historical_ratio: 0.3
+  anchor_ratio: 0.1
+eval:
+  every: 250_000
+  deals: 40
+  against: [random, "mcts:simulations=100"]
+train:
+  ckpt_every: 100_000

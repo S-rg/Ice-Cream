@@ -1,0 +1,20 @@
+# Neural Fictitious Self-Play on Leduc poker (the average policy is the playable one).
+name: nfsp_leduc
+seed: 0
+game: leduc_poker
+max_steps: 3_000_000
+model:
+  encoder: {type: mlp, hidden: [128]}
+algo:
+  name: nfsp
+  num_envs: 16
+  rl_learning_rate: 0.01
+  sl_learning_rate: 0.01
+  q_replay_memory_size: 200_000
+  reservoir_buffer_capacity: 2_000_000
+  q_update_target_every: 300
+eval:
+  every: 300_000
+  deals: 100
+  against: [random]
+  exploitability: true

@@ -60,6 +60,7 @@ def _load_builtins() -> None:
     import tabletop_rl.nn.encoders  # noqa: F401
     import tabletop_rl.nn.heads  # noqa: F401
     import tabletop_rl.nn.memory  # noqa: F401
+    import tabletop_rl.nn.zoo  # noqa: F401
 
 
 def build_model(cfg: dict[str, Any] | None, spec: Any) -> Any:

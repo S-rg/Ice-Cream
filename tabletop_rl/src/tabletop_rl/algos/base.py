@@ -44,6 +44,7 @@ class CheckpointManifest:
     spec: dict[str, Any]
     total_steps: int
     hparams: dict[str, Any] = field(default_factory=dict)
+    game_config: Any = None  # the experiment's ``game:`` block, so tools can rebuild the game
     library_version: str = tabletop_rl.__version__
     format_version: int = 1
 
@@ -67,18 +68,47 @@ def table_policy(name: str, table: dict[str, np.ndarray], temperature: float = 1
             "temperature": float(temperature)}
 
 
+POLICY_LOADERS: dict[str, Callable[..., Agent]] = {}
+
+
+def register_policy_kind(kind: str):
+    """Register a loader ``fn(entry, temperature, device) -> Agent`` for a checkpoint policy kind."""
+
+    def deco(fn):
+        POLICY_LOADERS[kind] = fn
+        return fn
+
+    return deco
+
+
+@register_policy_kind("neural")
+def _load_neural(entry: dict[str, Any], temperature: float, device: str) -> Agent:
+    from tabletop_rl.agents.simple import NeuralAgent
+
+    model = build_model(dict(entry["model_cfg"]), ModelSpec.from_dict(entry["model_spec"]))
+    model.load_state_dict(entry["state_dict"])
+    model.eval()
+    return NeuralAgent(model, temperature=temperature, device=device, name=entry["name"])
+
+
+@register_policy_kind("table")
+def _load_table(entry: dict[str, Any], temperature: float, device: str) -> Agent:
+    from tabletop_rl.agents.simple import TablePolicyAgent
+
+    return TablePolicyAgent(entry["table"], temperature=temperature, name=entry["name"],
+                            key=entry.get("key", "infostate"), values_are_q=entry.get("values_are_q", False))
+
+
 def agent_from_policy(entry: dict[str, Any], temperature: Optional[float] = None, device: str = "cpu") -> Agent:
-    from tabletop_rl.agents.simple import NeuralAgent, TablePolicyAgent
+    """Build the agent that plays one saved policy entry."""
+    import tabletop_rl.algos  # noqa: F401  (registers every policy kind)
 
     t = entry.get("temperature", 0.0) if temperature is None else temperature
-    if entry["kind"] == "neural":
-        model = build_model(dict(entry["model_cfg"]), ModelSpec.from_dict(entry["model_spec"]))
-        model.load_state_dict(entry["state_dict"])
-        model.eval()
-        return NeuralAgent(model, temperature=t, device=device, name=entry["name"])
-    if entry["kind"] == "table":
-        return TablePolicyAgent(entry["table"], temperature=t, name=entry["name"])
-    raise ValueError(f"Unknown policy kind {entry['kind']!r}")
+    try:
+        loader = POLICY_LOADERS[entry["kind"]]
+    except KeyError:
+        raise ValueError(f"Unknown policy kind {entry['kind']!r}") from None
+    return loader(entry, t, device)
 
 
 class Trainer(ABC):
@@ -148,6 +178,7 @@ class Trainer(ABC):
         return CheckpointManifest(
             algo_name=self.algo_name, game_id=self.game_id, spec_hash=self.spec.spec_hash(),
             spec=self.spec.describe(), total_steps=int(self.total_steps), hparams=self.hparams(),
+            game_config=getattr(self, "game_config", None),
         )
 
     def save_checkpoint(self, path: str) -> CheckpointManifest:
@@ -177,7 +208,10 @@ def build_models(spec: GameSpec, model_cfg: Optional[dict[str, Any]], n: int,
                  seat_model_cfgs: Optional[Sequence[dict[str, Any]]] = None,
                  default: Optional[dict[str, Any]] = None) -> list[PolicyNet]:
     """``n`` independently initialised networks; ``seat_model_cfgs[i]`` is merged over the base config."""
-    base = {**(default or {}), **(model_cfg or {})}
+    if model_cfg and default and "name" in default:
+        base = dict(model_cfg)  # a default naming another architecture does not mix with the user's config
+    else:
+        base = {**(default or {}), **(model_cfg or {})}
     out = []
     for i in range(n):
         cfg = copy.deepcopy(base)
@@ -188,7 +222,7 @@ def build_models(spec: GameSpec, model_cfg: Optional[dict[str, Any]], n: int,
 
 
 def load_policy_weights(models: Sequence[PolicyNet], policies: list[dict[str, Any]]) -> None:
-    neural = [p for p in policies if p["kind"] == "neural"]
+    neural = [p for p in policies if "state_dict" in p]  # neural and neural-backed kinds (boltzmann, ...)
     if len(neural) != len(models):
         raise ValueError(f"Checkpoint holds {len(neural)} networks, this trainer has {len(models)}; "
                          "shared_policy and the number of players must match.")

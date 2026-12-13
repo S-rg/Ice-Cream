@@ -1,0 +1,15 @@
+# Behavioural cloning of an MCTS teacher on Connect Four; warm-start PPO from it with init_from.
+name: imitation_connect4
+seed: 0
+game: connect_four
+max_steps: 200_000
+model:
+  encoder: {type: cnn, channels: 64, res_blocks: 4}
+algo:
+  name: imitation
+  teacher: "mcts:simulations=200"
+  num_envs: 16
+eval:
+  every: 50_000
+  deals: 20
+  against: [random]
