@@ -46,15 +46,11 @@ def test_alphazero_never_loses_to_minimax(tmp_path):
 
 
 def test_mappo_beats_random_at_three_player_kuhn():
-    from tabletop_rl.algos import build_trainer
-
-    mk = game_factory({"id": "kuhn_poker", "num_players": 3})
-    tr = build_trainer({"name": "mappo", "lr": 1e-3, "num_envs": 32, "rollout_steps": 16}, mk, seed=0,
-                       model={"encoder": {"type": "mlp", "hidden": [64, 64]}})
-    while tr.total_steps < 200_000:
-        tr.train_step()
-    r = evaluate(mk, [tr.eval_agents()[0], "random", "random"], deals=2000, seed=1)
-    assert r.mean_return[0] > 0.1
+    cfg = load_config(os.path.join(CONFIGS, "mappo_kuhn3p.yaml"))
+    mk = game_factory(cfg["game"])
+    agent = _train("mappo_kuhn3p.yaml").eval_agents()[0]
+    r = evaluate(mk, [agent, "random", "random"], deals=2000, seed=1)
+    assert r.mean_return[0] > 0.05  # about 0.1 on every seed tried; 0.05 is ~2 standard errors below
 
 
 def test_search_over_ppo_beats_raw_ppo_at_connect_four(tmp_path):
