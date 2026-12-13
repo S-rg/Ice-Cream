@@ -29,10 +29,11 @@ class Evaluator:
 
 
 class NetworkEvaluator(Evaluator):
-    def __init__(self, model: Any, device: str = "cpu", temperature: float = 1.0) -> None:
+    def __init__(self, model: Any, device: str = "cpu", temperature: float = 1.0, precision: Any = None) -> None:
         self.model = model
         self.device = torch.device(device)
         self.temperature = temperature
+        self.precision = precision  # nn.accel.Precision: fp16 inference on CUDA
         if model.recurrent:
             raise ValueError("tree search needs a feed-forward network (recurrent memory has no meaning off the "
                              "played path)")
@@ -45,28 +46,32 @@ class NetworkEvaluator(Evaluator):
         if any(getattr(self.model, "critic_privileged", [])):
             priv = torch.as_tensor(np.stack([g.state_observation() for g in games]), dtype=torch.float32,
                                    device=self.device)
-        was = self.model.training
-        self.model.eval()
-        with torch.no_grad():
+        if self.model.training:  # switching modes walks every module: only when needed
+            self.model.eval()
+        ctx = self.precision.infer() if self.precision is not None else torch.no_grad()
+        with ctx:
             out = self.model(collate(self.model.spec.obs_space, obs, self.device), None,
                              torch.as_tensor(masks, device=self.device), priv)
-        if was:
-            self.model.train()
-        logits = out.logits.float() / max(self.temperature, 1e-6)
-        priors = torch.softmax(logits, -1).cpu().numpy()
+            logits = out.logits.float() / max(self.temperature, 1e-6)
+            priors_t = torch.softmax(logits, -1)
+            vals_t = out.values if out.values is not None else out.value
+            if vals_t is None:
+                raise ValueError("NetworkEvaluator needs a network with a critic")
+            vals_t = vals_t.float()
+            # One device-to-host copy per batch.
+            packed = torch.cat([priors_t, vals_t.reshape(len(games), -1)], dim=1).cpu().numpy()
+        priors = packed[:, :priors_t.shape[1]]
         n = games[0].spec.num_players
+        tail = packed[:, priors_t.shape[1]:]
         if out.values is not None:
-            rel = out.values.float().cpu().numpy()
-            values = [absolute_returns(rel[i], players[i]) for i in range(len(games))]
-        elif out.value is not None:
-            v = out.value.float().cpu().numpy()
+            values = [absolute_returns(tail[i], players[i]) for i in range(len(games))]
+        else:
+            v = tail[:, 0]
             values = []
             for i, p in enumerate(players):
                 vec = np.full(n, -v[i] / max(1, n - 1), dtype=np.float32)
                 vec[p] = v[i]
                 values.append(vec)
-        else:
-            raise ValueError("NetworkEvaluator needs a network with a critic")
         return [pr * m for pr, m in zip(priors, masks)], values
 
 

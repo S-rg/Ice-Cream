@@ -24,7 +24,8 @@ def _cfg(**over):
     return cfg
 
 
-@pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(CONFIGS, "*.yaml"))))
+@pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(CONFIGS, "*.yaml"))
+                                         + glob.glob(os.path.join(CONFIGS, "kaggle", "*.yaml"))))
 def test_shipped_configs_build(path):
     cfg = load_config(path)
     if "learners" in cfg:
@@ -39,7 +40,10 @@ def test_shipped_configs_build(path):
     if cfg["algo"].get("name", "").startswith("spiel"):
         pytest.importorskip("pyspiel")
     setup = build_run(cfg)
-    assert setup.trainer.num_players == setup.make_game().spec.num_players
+    try:
+        assert setup.trainer.num_players == setup.make_game().spec.num_players
+    finally:
+        setup.trainer.close()  # self-play worker processes
 
 
 def test_train_resume_reaches_the_same_total(tmp_path):
@@ -105,3 +109,23 @@ def test_cli_end_to_end(tmp_path, capsys):
     main(["algos"])
     text = capsys.readouterr().out
     assert "cfr_plus" in text and "nash_conv" in text and "ordinal" in text
+
+
+def test_bundled_config_by_name():
+    assert load_config("kaggle/ppo_connect4.yaml")["name"] == "ppo_connect4_kaggle"
+
+
+def test_alphazero_self_play_workers():
+    from tabletop_rl.algos import build_trainer
+    from tabletop_rl.core.registry import game_factory
+
+    tr = build_trainer({"name": "alphazero", "num_envs": 4, "rollout_steps": 4, "simulations": 4, "min_replay": 16,
+                        "batch_size": 16, "num_workers": 2}, game_factory("tictactoe"), seed=0, device="cpu",
+                       model={"encoder": {"type": "mlp", "hidden": [16]}})
+    try:
+        for _ in range(4):
+            m = tr.train_step()
+        assert tr.total_steps >= 4 * 16 and len(tr.replay) > 0 and "policy_loss" in m
+    finally:
+        tr.close()
+    assert tr.workers is None

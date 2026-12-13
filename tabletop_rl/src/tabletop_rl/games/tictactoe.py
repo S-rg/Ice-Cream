@@ -141,7 +141,7 @@ class ConnectFour(_BoardGame):
         c = int(action)
         if self.board[0, c] != -1 or self.is_terminal():
             raise ValueError(f"Illegal move {action}")
-        r = int(np.max(np.flatnonzero(self.board[:, c] == -1)))
+        r = self.rows - 1 - int(np.count_nonzero(self.board[:, c] != -1))  # lowest empty cell
         self.board[r, c] = self.player
         self.moves += 1
         self.history.append(c)

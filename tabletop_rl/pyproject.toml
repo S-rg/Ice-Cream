@@ -27,7 +27,7 @@ tabletop-rl = "tabletop_rl.experiments.run:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-tabletop_rl = ["py.typed", "experiments/configs/*.yaml"]
+tabletop_rl = ["py.typed", "experiments/configs/*.yaml", "experiments/configs/kaggle/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

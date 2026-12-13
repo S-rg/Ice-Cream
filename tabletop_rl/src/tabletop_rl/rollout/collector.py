@@ -62,6 +62,8 @@ class PolicyContext:
 
 
 # policy_fn(seat, env_indices, obs_list, masks, ctx) -> (actions, metas or None)
+# A policy_fn with ``all_seats = True`` is called once for all of its seats, with
+# ``seat`` an int array (one seat per env index): one batch instead of one per seat.
 PolicyFn = Callable[[int, list[int], list[Any], np.ndarray, PolicyContext], tuple[np.ndarray, Optional[Sequence[Any]]]]
 LineupFn = Callable[[int, np.random.Generator], list[Any]]
 
@@ -178,21 +180,24 @@ class MultiSeatCollector:
                     phi=pend["phi"], next_phi=phis.get(i, 0.0), meta=pend["meta"],
                 ))
                 self.pending[i][seat] = None
-            groups.setdefault((k, seat), []).append(i)
+            key = (k, -1) if getattr(policy_fns[k], "all_seats", False) else (k, seat)
+            groups.setdefault(key, []).append(i)
 
         # Ask every learner before reading any answer, so learners in other processes overlap.
         answers = []
         for (k, seat), idxs in groups.items():
-            args = (seat, idxs, [obs_cache[i] for i in idxs], masks[idxs], self.ctx)
+            seat_arg = seats[idxs].astype(np.int64) if seat < 0 else seat
+            args = (seat_arg, idxs, [obs_cache[i] for i in idxs], masks[idxs], self.ctx)
             fn = policy_fns[k]
             submit = getattr(fn, "submit", None)
-            answers.append((seat, idxs, fn, submit(*args) if submit else fn(*args), submit is not None))
-        for seat, idxs, fn, answer, deferred in answers:
+            answers.append((idxs, fn, submit(*args) if submit else fn(*args), submit is not None))
+        for idxs, fn, answer, deferred in answers:
             acts, metas = fn.result(answer) if deferred else answer
             for j, i in enumerate(idxs):
                 a = int(acts[j])
                 actions[i] = a
-                self.recent_actions[seat].append(a)
+                self.recent_actions[int(seats[i])].append(a)
+                seat = int(seats[i])
                 self.pending[i][seat] = {
                     "obs": obs_cache[i], "mask": masks[i], "action": a, "phi": phis.get(i, 0.0),
                     "meta": metas[j] if metas is not None else None,

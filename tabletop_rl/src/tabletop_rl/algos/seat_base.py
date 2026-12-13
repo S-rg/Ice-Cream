@@ -49,6 +49,19 @@ class ReplayMemory:
         idx = rng.choice(len(self.data), size=min(n, len(self.data)), replace=False)
         return [self.data[i] for i in idx]
 
+    def extend(self, items: list[Any]) -> None:
+        for it in items:
+            self.add(it)
+
+    def drain(self) -> list[Any]:
+        """Everything in insertion order, emptying the memory (a worker shipping its records)."""
+        if len(self.data) < self.capacity:
+            out = self.data
+        else:
+            out = self.data[self._pos:] + self.data[:self._pos]
+        self.data, self._pos = [], 0
+        return out
+
 
 class ReservoirBuffer:
     """Uniform sample of everything ever added (reservoir sampling; NFSP's supervised memory)."""

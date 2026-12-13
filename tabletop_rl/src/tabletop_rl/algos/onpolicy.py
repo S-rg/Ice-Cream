@@ -23,7 +23,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-from tabletop_rl.algos.base import GameLearner, build_models, load_policy_weights, neural_policy
+from tabletop_rl.algos.base import seat_array, GameLearner, build_models, load_policy_weights, neural_policy
 from tabletop_rl.algos.registry import register_trainer
 from tabletop_rl.core.game import capabilities_of
 from tabletop_rl.core.spaces import collate, index_obs
@@ -53,6 +53,7 @@ def schedule_lr(base: float, kind: str, progress: float) -> float:
 @register_trainer("ppo")
 class PPOTrainer(GameLearner):
     algo_name = "ppo"
+    seat_batched = True
     eval_temperature = 1.0  # a stochastic policy is evaluated by sampling it
     objective = "ppo"
 
@@ -138,30 +139,36 @@ class PPOTrainer(GameLearner):
             b.begin_rollout()
 
     def policy_fn(self, seat, idxs, obs, masks, ctx):
-        k = self.learner_of(seat)
+        seats = seat_array(seat, len(idxs))
+        k = self.learner_of(int(seats[0]))  # every seat of one call belongs to one learner
         model = self.models[k]
-        model.eval()
+        if model.training:
+            model.eval()
         obs_t = collate(self.spec.obs_space, obs, self.device)
         masks_t = torch.as_tensor(masks, dtype=torch.bool, device=self.device)
         h0 = model.initial_state(1, self.device)
-        h = torch.stack([self._h.get((i, seat), h0[0]) for i in idxs]) if h0 is not None else None
+        h = (torch.stack([self._h.get((i, int(s)), h0[0]) for i, s in zip(idxs, seats)])
+             if h0 is not None else None)
         priv = (np.stack([ctx.game(i).state_observation() for i in idxs]).astype(np.float32)
                 if self._use_priv[k] else None)
-        aux = [ctx.game(i).aux_targets(seat) for i in idxs] if self._use_aux[k] else None
-        with torch.no_grad():
+        aux = [ctx.game(i).aux_targets(int(s)) for i, s in zip(idxs, seats)] if self._use_aux[k] else None
+        with self.precision.infer():
             out = model(obs_t, h, masks_t, None if priv is None else torch.as_tensor(priv, device=self.device))
-            dist = torch.distributions.Categorical(logits=out.logits)
+            dist = torch.distributions.Categorical(logits=out.logits.float())
             act = dist.sample()
             logp = dist.log_prob(act)
-        acts = act.cpu().numpy()
+        # One device-to-host copy for everything the rollout keeps.
+        packed = torch.stack([act.float(), logp, out.value.float()]).cpu().numpy()
+        acts = packed[0].astype(np.int64)
+        h_np = h.cpu().numpy() if h is not None else None
         metas = []
-        for j, i in enumerate(idxs):
+        for j, (i, s) in enumerate(zip(idxs, seats)):
             if h is not None and out.state is not None:
-                self._h[(i, seat)] = out.state[j]
+                self._h[(i, int(s))] = out.state[j].float()  # fp32 whatever autocast produced
             metas.append({
-                "logprob": float(logp[j]),
-                "value": float(out.value[j]),
-                "state": h[j].cpu().numpy() if h is not None else None,
+                "logprob": float(packed[1, j]),
+                "value": float(packed[2, j]),
+                "state": h_np[j] if h_np is not None else None,
                 "privileged": priv[j] if priv is not None else None,
                 "aux": aux[j] if aux is not None else None,
             })
@@ -226,13 +233,14 @@ class PPOTrainer(GameLearner):
         for _ in range(self.epochs):
             for mb in trajectory_minibatches(keys, self.num_minibatches, self.rng):
                 idx = torch.as_tensor(mb, dtype=torch.long, device=dev)
-                out = sequence_forward(model, index_obs(obs, idx), masks[idx],
-                                       priv[idx] if priv is not None else None, [trs[i] for i in mb.tolist()])
-                dist = torch.distributions.Categorical(logits=out.logits)
+                with self.precision.autocast():
+                    out = sequence_forward(model, index_obs(obs, idx), masks[idx],
+                                           priv[idx] if priv is not None else None, [trs[i] for i in mb.tolist()])
+                dist = torch.distributions.Categorical(logits=out.logits.float())
                 new_lp = dist.log_prob(acts[idx])
                 ent = dist.entropy().mean()
                 pi_loss = self._policy_loss(new_lp, old_lp[idx], adv_t[idx])
-                v = out.value
+                v = out.value.float()
                 if self.clip_val_loss:
                     v_clip = old_v[idx] + torch.clamp(v - old_v[idx], -self.clip_eps, self.clip_eps)
                     v_loss = 0.5 * torch.max((v - ret_t[idx]) ** 2, (v_clip - ret_t[idx]) ** 2).mean()
@@ -244,10 +252,7 @@ class PPOTrainer(GameLearner):
                     if parts:
                         aux_loss = sum(parts.values())
                 loss = pi_loss + self.c_v * v_loss + self.c_aux * aux_loss - ce * ent
-                opt.zero_grad()
-                loss.backward()
-                nn.utils.clip_grad_norm_(model.parameters(), self.max_grad_norm)
-                opt.step()
+                self.precision.step(loss, opt, model.parameters(), self.max_grad_norm)
                 with torch.no_grad():
                     kl = float(approx_kl(new_lp, old_lp[idx]))
                 for name, val in (("loss", loss), ("policy_loss", pi_loss), ("value_loss", v_loss),

@@ -291,7 +291,7 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--resume", action="store_true", help="Continue from <out>/ckpt_latest.pt")
     t.add_argument("--steps", type=int, default=None, help="Override max_steps (a total, not an increment)")
     t.add_argument("--seed", type=int, default=None)
-    t.add_argument("--device", default="cpu")
+    t.add_argument("--device", default="auto", help="auto (GPU if visible), cpu, cuda, cuda:N")
     t.add_argument("--ckpt-every", type=int, default=None)
     t.add_argument("--eval-every", type=int, default=None)
     t.add_argument("--max-hours", type=float, default=None)
@@ -320,7 +320,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--steps", type=int, default=None)
     s.add_argument("--eval-deals", type=int, default=20)
     s.add_argument("--seed", type=int, default=None)
-    s.add_argument("--device", default="cpu")
+    s.add_argument("--device", default="auto", help="auto (GPU if visible), cpu, cuda, cuda:N")
     s.add_argument("--progress", choices=["auto", "bar", "log", "none"], default="auto")
     s.set_defaults(func=handle_sweep)
 
@@ -336,7 +336,7 @@ def build_parser() -> argparse.ArgumentParser:
     lg.add_argument("--max-hours", type=float, default=None)
     lg.add_argument("--parallel", action="store_true", help="Run learners in worker processes")
     lg.add_argument("--seed", type=int, default=None)
-    lg.add_argument("--device", default="cpu")
+    lg.add_argument("--device", default="auto", help="auto (GPU if visible), cpu, cuda, cuda:N")
     lg.add_argument("--print-every", type=int, default=None, dest="print_every")
     lg.add_argument("--checkpoint-every", type=int, default=None, dest="checkpoint_every")
     lg.add_argument("--budget-per-learner", type=int, default=None, dest="budget_per_learner")
@@ -347,6 +347,13 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--out", default=None)
     rp.add_argument("--recent", type=int, default=2000)
     rp.set_defaults(func=handle_league_report)
+
+    b = sub.add_parser("bench", help="Time training on this machine (run it on the GPU you will train on)")
+    b.add_argument("--device", default="auto")
+    b.add_argument("--quick", action="store_true", help="Smaller budgets: under a minute")
+    b.add_argument("--workers", type=int, default=0, help="AlphaZero self-play workers to try (default: CPUs - 1)")
+    b.set_defaults(func=lambda a: __import__("tabletop_rl.experiments.bench", fromlist=["run"]).run(
+        a.device, a.quick, a.workers))
 
     for name, help_ in (("games", "Registered games"), ("algos", "Registered algorithms"),
                         ("agents", "Registered agents")):

@@ -90,7 +90,7 @@ def sequence_forward(
                 [bool(transitions[s[t - 1]].done) for s in active],
                 dtype=torch.bool, device=device,
             )
-            h = torch.where(fresh.unsqueeze(1), h, carried[: len(active)])
+            h = torch.where(fresh.unsqueeze(1), h, carried[: len(active)].to(h.dtype))  # fp16 under autocast
 
         out: PolicyOutput = model(
             _rows(obs, idx_t), h, masks[idx_t],

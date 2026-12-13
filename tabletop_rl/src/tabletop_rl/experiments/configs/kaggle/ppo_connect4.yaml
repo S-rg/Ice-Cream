@@ -1,0 +1,28 @@
+# PPO with a residual CNN on Connect Four, sized for a Kaggle GPU notebook.
+#   !tabletop-rl train kaggle/ppo_connect4.yaml --out /kaggle/working/ppo_c4 --max-hours 11.5
+# Large rollouts keep the GPU busy: 512 games x 32 steps = 16k decisions per update,
+# trained in fp16 minibatches of 2k. One network call per step covers both seats.
+name: ppo_connect4_kaggle
+seed: 0
+game: connect_four
+max_steps: 50_000_000
+model:
+  encoder: {type: cnn, channels: 128, res_blocks: 6}
+algo:
+  name: ppo
+  lr: 3.0e-4
+  num_envs: 512
+  rollout_steps: 32
+  epochs: 4
+  num_minibatches: 8
+opponents:
+  type: league
+  agents: [random, "minimax:depth=2"]
+  snapshot_every: 1_000_000
+  max_snapshots: 10
+eval:
+  every: 1_000_000
+  deals: 40
+  against: [random, "minimax:depth=4", "mcts:simulations=200"]
+train:
+  ckpt_every: 500_000

@@ -119,8 +119,8 @@ class Trainer(ABC):
     eval_temperature: float = 0.0  # how its policies play in evaluation and as snapshots
     required_capabilities: tuple[str, ...] = ()
 
-    def __init__(self, make_game: Callable[[], Game], seed: Optional[int] = None, device: str = "cpu",
-                 max_total_steps: int = 100_000, game_id: str = "custom") -> None:
+    def __init__(self, make_game: Callable[[], Game], seed: Optional[int] = None, device: str = "auto",
+                 max_total_steps: int = 100_000, game_id: str = "custom", amp: Any = "auto") -> None:
         self.make_game = make_game
         probe = make_game()
         require(probe, *self.required_capabilities, by=self.algo_name)
@@ -129,7 +129,10 @@ class Trainer(ABC):
         self.num_actions = self.spec.num_actions
         self.seed = seed
         self.rng = np.random.default_rng(seed)
-        self.device = torch.device(device)
+        from tabletop_rl.nn.accel import Precision, resolve_device
+
+        self.device = resolve_device(device)
+        self.precision = Precision(self.device, amp)  # fp16 autocast + loss scaling on CUDA
         self.max_total_steps = int(max_total_steps)
         self.game_id = game_id
         self.total_steps = 0
@@ -160,6 +163,9 @@ class Trainer(ABC):
         """Choose who plays the seats the learner does not (default: self-play)."""
 
     # ------------------------------------------------------------ agents
+
+    def close(self) -> None:
+        """Release worker processes and the like (no-op unless the trainer starts any)."""
 
     def eval_agents(self, temperature: Optional[float] = None) -> list[Agent]:
         t = self.eval_temperature if temperature is None else temperature
@@ -230,6 +236,23 @@ def load_policy_weights(models: Sequence[PolicyNet], policies: list[dict[str, An
         m.load_state_dict(p["state_dict"])
 
 
+class _AllSeats:
+    """A seat-batched policy_fn, marked for the collector (``all_seats``)."""
+
+    all_seats = True
+
+    def __init__(self, fn: Callable[..., Any]) -> None:
+        self.fn = fn
+
+    def __call__(self, *args: Any) -> Any:
+        return self.fn(*args)
+
+
+def seat_array(seat: Any, n: int) -> np.ndarray:
+    """``seat`` as one seat per env index (it is an int, or already an array)."""
+    return np.full(n, seat, dtype=np.int64) if np.ndim(seat) == 0 else np.asarray(seat, dtype=np.int64)
+
+
 class GameLearner(Trainer):
     """A trainer that learns from the games it plays, through a multi-seat collector.
 
@@ -238,6 +261,7 @@ class GameLearner(Trainer):
     """
 
     uses_live_games: bool = True  # policy_fn reads ctx.game(env) (search, infostate keys, privileged critic)
+    seat_batched: bool = False  # policy_fn also takes an int array of seats (one batch for every seat)
 
     def __init__(self, make_game: Callable[[], Game], shared_policy: bool = True, num_envs: int = 16,
                  rollout_steps: int = 32, opponents: Optional[OpponentProvider] = None,
@@ -304,11 +328,18 @@ class GameLearner(Trainer):
     def train_step(self) -> dict[str, float]:
         self.begin_collect()
         before = self.collector.total_steps
-        self.collector.collect(self.rollout_steps, self.policy_fn, self.emit)
+        self.collector.collect(self.rollout_steps, self.collect_policy(), self.emit)
         self.total_steps += self.collector.total_steps - before
         metrics = self.end_collect()
         metrics.update(self.return_metrics())
         return metrics
+
+    def collect_policy(self) -> Any:
+        """The policy the collector calls: with a shared policy and a seat-batched
+        ``policy_fn``, one call per step covers every seat this learner holds."""
+        if self.seat_batched and self.shared_policy:
+            return _AllSeats(self.policy_fn)
+        return self.policy_fn
 
     def return_metrics(self) -> dict[str, float]:
         out = {}

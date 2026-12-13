@@ -243,9 +243,13 @@ def resolve_chance(game: Game, rng: np.random.Generator) -> None:
 
 def relative_returns(returns: np.ndarray, player: int) -> np.ndarray:
     """Returns rotated so index 0 is ``player`` and index k is ``(player + k) % P``."""
-    return np.roll(np.asarray(returns, dtype=np.float32), -int(player))
+    r = np.asarray(returns, dtype=np.float32)
+    k = int(player) % len(r)
+    return np.concatenate((r[k:], r[:k])) if k else r.copy()  # np.roll, without its overhead
 
 
 def absolute_returns(rel: np.ndarray, player: int) -> np.ndarray:
     """Inverse of :func:`relative_returns`."""
-    return np.roll(np.asarray(rel, dtype=np.float32), int(player))
+    r = np.asarray(rel, dtype=np.float32)
+    k = (len(r) - int(player) % len(r)) % len(r)
+    return np.concatenate((r[k:], r[:k])) if k else r.copy()

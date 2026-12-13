@@ -29,7 +29,8 @@ from tabletop_rl.search.selection import MinMaxStats, Selection, build_selection
 
 
 class Node:
-    __slots__ = ("player", "prior", "children", "n", "w", "expanded", "legal", "chance_probs")
+    __slots__ = ("player", "prior", "children", "n", "w", "expanded", "legal", "chance_probs", "legal_idx",
+                 "prior_list")
 
     def __init__(self, num_players: int) -> None:
         self.player: int = -99
@@ -39,6 +40,8 @@ class Node:
         self.w = np.zeros(num_players, dtype=np.float64)
         self.expanded = False
         self.legal: Optional[np.ndarray] = None
+        self.legal_idx: list[int] = []  # legal actions as ints, and their priors as floats (fast selection)
+        self.prior_list: list[float] = []
         self.chance_probs: Optional[tuple[np.ndarray, np.ndarray]] = None
 
     def q(self, player: int) -> float:
@@ -115,7 +118,9 @@ class MCTS:
                     if node is root:
                         self.selection.on_root_expanded(root, plan)
                     break
-                legal = state.legal_mask()
+                # An expanded node already knows its legal actions, unless each simulation
+                # samples a different hidden world (determinize), where they can differ.
+                legal = state.legal_mask() if self.determinize else node.legal
                 if node is root:
                     forced = self.selection.root_action(root, legal, plan, sim, stats)
                 a = forced if (node is root and forced is not None) else self.selection.select(node, legal, stats)
@@ -145,6 +150,8 @@ class MCTS:
         node.player = player
         node.prior = prior
         node.legal = legal
+        node.legal_idx = np.flatnonzero(legal).tolist()
+        node.prior_list = prior.tolist()
         node.expanded = True
 
     def _result(self, root: Node, player: int, plan: Any, stats, num_actions: int) -> SearchResult:

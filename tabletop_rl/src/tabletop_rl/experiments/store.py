@@ -18,8 +18,21 @@ import yaml
 from tabletop_rl.agents.base import Agent
 
 
+BUNDLED_CONFIGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "configs")
+
+
+def resolve_config(path: str) -> str:
+    """``path`` if it exists, else the bundled config of that name (``kaggle/ppo_connect4.yaml``)."""
+    if os.path.exists(path):
+        return path
+    bundled = os.path.join(BUNDLED_CONFIGS, path)
+    if os.path.exists(bundled):
+        return bundled
+    raise FileNotFoundError(f"No config {path!r} here or among the bundled configs ({BUNDLED_CONFIGS})")
+
+
 def load_config(path: str) -> dict[str, Any]:
-    with open(path, encoding="utf-8") as f:
+    with open(resolve_config(path), encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 

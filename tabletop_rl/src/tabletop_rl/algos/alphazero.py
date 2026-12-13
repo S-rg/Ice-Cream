@@ -14,22 +14,24 @@ two-player zero-sum games. The search is configurable too: ``simulations``,
 every game-playing trainer, opponents can be the learner itself (self-play,
 default), fixed agents or a snapshot league.
 
-Searched moves are batched: the leaves of every game waiting on the learner
-are evaluated in one forward pass.
+Searched moves are batched: the leaves of every game waiting on the learner,
+whichever seat it plays, are evaluated in one forward pass. ``num_workers: N``
+moves self-play into ``N`` processes (:mod:`tabletop_rl.algos.selfplay_workers`),
+so the search uses several CPU cores while the main process trains on the GPU.
 """
 
 from __future__ import annotations
 
-from collections import deque
 from typing import Any, Optional
 
 import numpy as np
 import torch
 import torch.nn.functional as F
 
-from tabletop_rl.algos.base import GameLearner, build_models, load_policy_weights, neural_policy
+from tabletop_rl.algos.base import GameLearner, build_models, load_policy_weights, neural_policy, seat_array
 from tabletop_rl.algos.onpolicy import make_optimizer
 from tabletop_rl.algos.registry import register_trainer
+from tabletop_rl.algos.seat_base import ReplayMemory
 from tabletop_rl.core.game import relative_returns, require
 from tabletop_rl.core.spaces import collate
 from tabletop_rl.search.evaluators import NetworkEvaluator
@@ -39,6 +41,7 @@ from tabletop_rl.search.mcts import MCTS, run_searches
 @register_trainer("alphazero")
 class AlphaZeroTrainer(GameLearner):
     algo_name = "alphazero"
+    seat_batched = True
     eval_temperature = 0.0
     required_capabilities = ("clone",)
 
@@ -63,8 +66,12 @@ class AlphaZeroTrainer(GameLearner):
         updates_per_step: int = 4,
         c_v: float = 1.0,
         max_grad_norm: float = 5.0,
+        num_workers: int = 0,
+        worker_device: str = "auto",
         **kw: Any,
     ) -> None:
+        init_kwargs = {k: v for k, v in locals().items() if k not in ("self", "make_game", "kw", "__class__")}
+        init_kwargs.update(kw)
         kw.pop("shared_policy", None)
         super().__init__(make_game, shared_policy=True, num_envs=num_envs, rollout_steps=rollout_steps, **kw)
         self.hidden = not self.spec.perfect_information
@@ -84,11 +91,44 @@ class AlphaZeroTrainer(GameLearner):
         self.temperature_moves = int(temperature_moves)
         self.batch_size, self.min_replay = int(batch_size), int(min_replay)
         self.updates_per_step, self.c_v, self.max_grad_norm = int(updates_per_step), float(c_v), float(max_grad_norm)
-        self.replay: deque = deque(maxlen=int(replay_size))
-        self.evaluator = NetworkEvaluator(self.model, device=str(self.device))
+        self.replay = ReplayMemory(int(replay_size))  # O(1) random access (a deque is O(n) in the middle)
+        self.evaluator = NetworkEvaluator(self.model, device=str(self.device), precision=self.precision)
         self._records: dict[tuple[int, int], list[tuple[Any, np.ndarray, np.ndarray]]] = {}
         self._moves: dict[int, int] = {}
         self.finish_init()
+        self.workers = None
+        if int(num_workers) > 0:
+            if kw.get("opponents") is not None:
+                raise ValueError("num_workers plays self-play only; drop opponents or set num_workers: 0")
+            from tabletop_rl.algos.selfplay_workers import SelfPlayWorkers
+
+            init_kwargs.pop("num_workers", None)
+            init_kwargs.pop("worker_device", None)
+            self.workers = SelfPlayWorkers(type(self), make_game, init_kwargs, int(num_workers), worker_device)
+            self.workers.publish(self.model)
+
+    def set_opponents(self, provider) -> None:
+        if getattr(self, "workers", None) is not None:
+            raise ValueError("num_workers plays self-play only; an opponents block needs num_workers: 0")
+        super().set_opponents(provider)
+
+    def train_step(self) -> dict[str, float]:
+        if self.workers is None:
+            return super().train_step()
+        from tabletop_rl.algos.selfplay_workers import mean_returns
+
+        records, decisions = self.workers.gather(self.num_envs * self.rollout_steps)
+        self.replay.extend(records)
+        self.total_steps += decisions
+        metrics = self.end_collect()
+        self.workers.publish(self.model)
+        metrics.update(mean_returns(self.workers))
+        return metrics
+
+    def close(self) -> None:
+        if self.workers is not None:
+            self.workers.close()
+            self.workers = None
 
     def _mcts(self) -> MCTS:
         return MCTS(self.evaluator, self.simulations, self.selection, self.dirichlet_alpha, self.dirichlet_frac,
@@ -106,8 +146,10 @@ class AlphaZeroTrainer(GameLearner):
             self._records.pop((env, s), None)
 
     def policy_fn(self, seat, idxs, obs, masks, ctx):
+        # Every game this learner moves in, whichever seat: their searches share leaf batches.
+        seats = seat_array(seat, len(idxs))
         mcts = self._mcts()
-        results = run_searches([mcts.search_gen(ctx.game(i), seat) for i in idxs], self.evaluator)
+        results = run_searches([mcts.search_gen(ctx.game(i), int(s)) for i, s in zip(idxs, seats)], self.evaluator)
         acts = np.zeros(len(idxs), dtype=np.int64)
         metas = []
         for j, (i, res) in enumerate(zip(idxs, results)):
@@ -128,32 +170,32 @@ class AlphaZeroTrainer(GameLearner):
             rets = t.returns if t.returns is not None else np.eye(self.num_players)[t.seat] * t.reward
             target = relative_returns(np.asarray(rets, dtype=np.float32) * self.reward_scale, t.seat)
             for obs, mask, pi in self._records.pop(key):
-                self.replay.append((obs, mask, pi, target))
+                self.replay.add((obs, mask, pi, target))
 
     def end_collect(self) -> dict[str, float]:
         metrics: dict[str, float] = {"steps": float(self.total_steps), "replay": float(len(self.replay))}
         if len(self.replay) < self.min_replay:
             return metrics
         self.model.train()
-        tot_p = tot_v = 0.0
+        tot_p = torch.zeros((), device=self.device)
+        tot_v = torch.zeros((), device=self.device)
         for _ in range(self.updates_per_step):
-            idx = self.rng.integers(0, len(self.replay), size=min(self.batch_size, len(self.replay)))
-            batch = [self.replay[i] for i in idx]
+            batch = self.replay.sample(self.batch_size, self.rng)
             obs = collate(self.spec.obs_space, [b[0] for b in batch], self.device)
             masks = torch.as_tensor(np.stack([b[1] for b in batch]), dtype=torch.bool, device=self.device)
             pi = torch.as_tensor(np.stack([b[2] for b in batch]), device=self.device)
             z = torch.as_tensor(np.stack([b[3] for b in batch]), device=self.device)
-            out = self.model(obs, None, masks)
-            logp = F.log_softmax(out.logits, -1).masked_fill(~masks, 0.0)
+            with self.precision.autocast():
+                out = self.model(obs, None, masks)
+            logp = F.log_softmax(out.logits.float(), -1).masked_fill(~masks, 0.0)
             p_loss = -(pi * logp).sum(-1).mean()
-            v_loss = F.mse_loss(out.values, z) if out.values is not None else F.mse_loss(out.value, z[:, 0])
+            v_loss = (F.mse_loss(out.values.float(), z) if out.values is not None
+                      else F.mse_loss(out.value.float(), z[:, 0]))
             loss = p_loss + self.c_v * v_loss
-            self.optimizer.zero_grad()
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.max_grad_norm)
-            self.optimizer.step()
-            tot_p += float(p_loss.detach())
-            tot_v += float(v_loss.detach())
+            self.precision.step(loss, self.optimizer, self.model.parameters(), self.max_grad_norm)
+            tot_p += p_loss.detach()
+            tot_v += v_loss.detach()
+        tot_p, tot_v = float(tot_p), float(tot_v)  # one sync per training step, not per update
         metrics.update({"policy_loss": tot_p / self.updates_per_step, "value_loss": tot_v / self.updates_per_step})
         return metrics
 

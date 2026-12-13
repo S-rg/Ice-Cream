@@ -347,12 +347,24 @@ class PopulationLeague:
         for key in ("model", "init_from"):
             if lc.get(key) is not None:
                 sub[key] = lc[key]
+        device = self._learner_device(k)
         if self.config.parallel:
-            trainer = RemoteLearner(lid, {**sub, "_device": self.device}, self.config.budget_per_learner,
+            trainer = RemoteLearner(lid, {**sub, "_device": device}, self.config.budget_per_learner,
                                     threads=self.config.threads_per_learner)
         else:
-            trainer = build_run(sub, device=self.device or "cpu", max_steps=self.config.budget_per_learner).trainer
+            trainer = build_run(sub, device=device, max_steps=self.config.budget_per_learner).trainer
         return Learner(id=lid, index=k, trainer=trainer, algo=algo["name"])
+
+    def _learner_device(self, k: int) -> str:
+        """Learner ``k``'s device. Parallel learners are spread over every visible GPU
+        (``cuda`` / ``auto`` with two GPUs: learners 0, 2, 4... on cuda:0, 1, 3, 5... on cuda:1)."""
+        from tabletop_rl.nn.accel import gpu_count
+
+        dev = (self.device or "auto").lower()
+        n = gpu_count()
+        if self.config.parallel and n > 1 and dev in ("auto", "cuda"):
+            return f"cuda:{k % n}"
+        return dev
 
     def _policy_fn_for(self, learner: Learner):
         trainer = learner.trainer

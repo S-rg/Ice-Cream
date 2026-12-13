@@ -88,16 +88,20 @@ class PUCT(Selection):
         sqrt_n = math.sqrt(max(1, node.n))
         parent_q = _norm(stats, node.q(p)) if self.fpu is None else self.fpu
         best, best_a = -math.inf, -1
-        for a in np.flatnonzero(legal):
-            ch = node.children.get(int(a))
+        acts = node.legal_idx if legal is node.legal and node.legal_idx else np.flatnonzero(legal).tolist()
+        prior = node.prior_list or node.prior.tolist()
+        children = node.children
+        c = self.c * sqrt_n
+        for a in acts:
+            ch = children.get(a)
             if ch is not None and ch.n:
-                q = _norm(stats, ch.q(p))
+                q = _norm(stats, float(ch.w[p]) / ch.n)
                 n = ch.n
             else:
                 q, n = parent_q, 0
-            score = q + self.c * float(node.prior[a]) * sqrt_n / (1 + n)
+            score = q + c * prior[a] / (1 + n)
             if score > best:
-                best, best_a = score, int(a)
+                best, best_a = score, a
         return best_a
 
 

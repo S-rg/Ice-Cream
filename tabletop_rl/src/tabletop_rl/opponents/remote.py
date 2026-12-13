@@ -73,7 +73,7 @@ def _serve(conn: Any, sub_cfg: dict[str, Any], max_steps: int, threads: int, max
         from tabletop_rl.rollout.collector import SeatTransition
 
         sub_cfg = dict(sub_cfg)
-        device = sub_cfg.pop("_device", None) or "cpu"
+        device = sub_cfg.pop("_device", None) or "auto"
         trainer = build_run(sub_cfg, device=device, max_steps=max_steps).trainer
         statics = {"plays_to_learn": True, "uses_live_games": True}
         statics.update({a: getattr(trainer, a) for a in STATIC_ATTRS if hasattr(trainer, a)})

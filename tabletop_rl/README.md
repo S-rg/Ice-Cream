@@ -40,6 +40,36 @@ trainer.save_checkpoint("c4.pt")
 print(evaluate(make_game, [trainer.eval_agents()[0], "random"], deals=100))
 ```
 
+## Training on a GPU (Kaggle)
+
+Trainers use the GPU whenever torch can see one (`--device auto`, the default; `cpu`, `cuda`, `cuda:1` also work).
+On CUDA they train and act in fp16 with loss scaling (`amp: auto` in an `algo:` block; `amp: false` turns it off).
+Checkpoints load on any device.
+
+In a Kaggle notebook with a GPU accelerator:
+
+```bash
+!pip install -q /kaggle/input/<your-dataset>/tabletop_rl     # or from your git repository
+!tabletop-rl bench --quick                                    # check the GPU paths and see the throughput
+!tabletop-rl train kaggle/alphazero_connect4.yaml --out /kaggle/working/az --max-hours 11.5
+```
+
+Bundled configs can be named without a path (`kaggle/ppo_connect4.yaml`). Write runs to `/kaggle/working` so they
+survive the session. Checkpoints are written regularly; continue a run in a new session with `--resume`.
+
+What makes it fast:
+
+- **Big batches.** A learner makes one network call per step for every seat it plays, so batch size is
+  `num_envs` (PPO) or the number of games being searched (AlphaZero). Raise `num_envs` until `bench` stops
+  improving.
+- **Self-play workers for search.** MCTS runs in Python on one CPU core, however fast the GPU is.
+  `num_workers: 3` in an AlphaZero `algo:` block runs self-play in three processes, using Kaggle's 4 vCPUs. Each
+  worker evaluates its leaves on the GPU, spread over both GPUs on a 2 x T4 machine. The main process trains.
+  Workers play self-play only.
+- **Two GPUs in a league.** `tabletop-rl league ... --parallel` runs each learner in its own process, and puts them
+  on alternate GPUs.
+- Single-decision agents (evaluation opponents, `ckpt:` agents) run on CPU, where a batch of one is faster.
+
 ## Three ways to learn
 
 1. **Actor-critic in self-play.** `ppo`, `a2c`, `mappo` (centralised critic over `state_observation`), recurrent or

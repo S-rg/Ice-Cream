@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import importlib
-from typing import Any, Callable, Mapping, Union
+from typing import Any, Callable, Mapping, Optional, Union
 
 from tabletop_rl.core.game import Game
 
@@ -58,8 +58,31 @@ def game_factory(cfg: GameConfig) -> Callable[[], Game]:
         name = cfg.pop("id")
         kwargs = dict(cfg.pop("kwargs", {}) or {})
         kwargs.update(cfg)
-    factory = _resolve(name)
-    return lambda: factory(**kwargs)
+    _resolve(name)  # fail now on an unknown game, not in the first call
+    return GameFactory(name, kwargs)
+
+
+class GameFactory:
+    """A picklable zero-argument game factory (sent to worker processes by name, not by code)."""
+
+    def __init__(self, name: str, kwargs: Optional[Mapping[str, Any]] = None) -> None:
+        self.name = name
+        self.kwargs = dict(kwargs or {})
+        self._factory: Optional[Callable[..., Game]] = None
+
+    def __call__(self) -> Game:
+        if self._factory is None:
+            self._factory = _resolve(self.name)
+        return self._factory(**self.kwargs)
+
+    def __getstate__(self) -> dict[str, Any]:
+        return {"name": self.name, "kwargs": self.kwargs}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.name, self.kwargs, self._factory = state["name"], state["kwargs"], None
+
+    def __repr__(self) -> str:
+        return f"GameFactory({self.name!r}, {self.kwargs!r})"
 
 
 def game_id(cfg: GameConfig) -> str:

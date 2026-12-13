@@ -119,7 +119,7 @@ class RunSetup:
     provider: Any = None
 
 
-def build_run(cfg: dict[str, Any] | str, device: str = "cpu", seed: Optional[int] = None,
+def build_run(cfg: dict[str, Any] | str, device: str = "auto", seed: Optional[int] = None,
               max_steps: Optional[int] = None) -> RunSetup:
     """A trainer from an experiment config (see the module docstring)."""
     cfg = load_config(cfg) if isinstance(cfg, str) else copy.deepcopy(cfg)
@@ -478,11 +478,12 @@ def train(setup: RunSetup, opts: TrainOptions) -> TrainResult:
         for log in (metrics_log, eval_log):
             if log is not None:
                 log.close()
+        trainer.close()  # worker processes (AlphaZero num_workers)
     return TrainResult(int(trainer.total_steps), update, round(time.time() - start_wall, 1), stop_reason, metrics,
                        last_eval, final_ckpt)
 
 
-def run_experiment(cfg: dict[str, Any] | str, out_dir: Optional[str] = None, device: str = "cpu",
+def run_experiment(cfg: dict[str, Any] | str, out_dir: Optional[str] = None, device: str = "auto",
                    **options: Any) -> TrainResult:
     """Build and train from a config in one call (the Python equivalent of ``tabletop-rl train``)."""
     cfg = load_config(cfg) if isinstance(cfg, str) else cfg
