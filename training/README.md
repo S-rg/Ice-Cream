@@ -98,6 +98,7 @@ directory (see [Run directories](#run-directories-resuming-and-logs)).
 | `--eval-deals N` | `eval.deals`, else `40` | Deals in the policies-vs-each-other evaluation (per-seat runs only). |
 | `--anchor-games N` | `eval.anchor_games`, else `40` | Games per matchup against each anchor bot (heuristic, random). |
 | `--eval-seed N` | `eval.seed`, else `98765` | Seed for evaluation deals. Keeping it fixed makes evaluations comparable across the run. |
+| `--no-past-eval` | off | Skip the evaluation matches against this run's own kept snapshots (see [`eval.csv`](#run-directories-resuming-and-logs)). |
 | `--device D` | `algo.device` | Torch device, e.g. `cpu`, `cuda`, `mps`. |
 | `--seed N` | top-level `seed` | Seeds Python, NumPy and torch before the models are built. |
 | `--log-every N` | `1` | Write a `metrics.csv` / `action_mix.csv` row every N updates. |
@@ -741,12 +742,19 @@ In `src/icecream_rl/experiments/configs/`:
 | `config_used.yaml` | The config, the resolved per-seat model configs, the options and the rules hash. |
 | `state.json` | Step count, why the run stopped, and elapsed time for the last session. |
 | `metrics.csv` | One row per update. Columns that don't apply to the algorithm are left empty. Shared: `loss`, `lr`, `league_size`. PPO/A2C: `policy_loss`, `value_loss`, `entropy_coeff`. DQN/NFSP: `epsilon`, `rl_loss`, `sl_loss`. CFR: `iteration`, `infosets`. Tabular Q: `states`. Imitation: `accuracy`, `samples`. Per seat (`p<seat>_…`): `loss`, `policy_loss`, `value_loss`, `entropy`, `reward` (mean final reward of recent games), `samples`, `q_loss`, `sl_loss`. |
-| `eval.csv` | One row per evaluation. Per-seat runs also include `seat<i>_winrate` / `seat<i>_score` from the seat-rotated match between the policies. All runs include `<policy>_vs_heuristic_*` and `<policy>_vs_random_*`. |
+| `eval.csv` | One row per evaluation. Per-seat runs also include `seat<i>_winrate` / `seat<i>_score` from the seat-rotated match between the policies. All runs include `<policy>_vs_heuristic_*` and `<policy>_vs_random_*`, and `<policy>_vs_prev_*` / `<policy>_vs_half_*` against the run's own kept snapshots, with `prev_step` / `half_step` naming the snapshot used. |
 | `league/snap_step<N>.pt` | League snapshots, when the config has a `league:` block. |
 | `action_mix.csv` | For each update and seat (not for CFR), the fraction of actions in each family: draw, stop, discard, replace, peek_own, peek_other, swap_pair, q_decide, pass, match. Policies with similar win rates often differ sharply here. |
 
 The anchor matchups are 2-player duplicate-deal matches in 2-player rules. With more players, the policy plays at a
 table where the anchor bot fills every other seat.
+
+The past-snapshot matches show whether a policy still beats its older selves, which the anchors can't once it has
+saturated against them. Each policy plays its own policy from a `ckpt_step<N>.pt` snapshot, which fills every other
+seat, at `--anchor-games` games. `prev` is the newest snapshot and `half` is the one nearest half the current step
+count; beating `prev` while losing to `half` means the run is cycling rather than improving. The columns stay empty
+until the first snapshot exists, so they need `--snapshot-every` to be on, and a run resumed onto an `eval.csv` from
+before these columns existed prints the results but doesn't log them.
 
 Resuming continues the step count, the LR and entropy schedules, and every seat's optimizer state (for DQN and NFSP,
 also the target networks and counters). The replay memory, reservoir and DMC buffers are not saved; they refill after

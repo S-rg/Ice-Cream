@@ -54,6 +54,10 @@ from icecream_rl.models.registry import MODEL_REGISTRY, build_model
 
 ANCHORS = ("heuristic", "random")
 
+# Past selves each evaluation plays against: the newest kept snapshot, and the
+# kept snapshot nearest half the current step count.
+PAST_REFS = ("prev", "half")
+
 # Action families, in ActionLayout block order. Used for behavioural logging.
 ACTION_FAMILIES = (
     "draw",
@@ -337,18 +341,85 @@ def match_vs_anchor(
     since a policy is built for one specific action space and cannot be
     dropped into a smaller game.
     """
-    if rules.num_players == 2:
+    p = rules.num_players
+    return match_vs_opponents(
+        agent, name, [build_agent(anchor) for _ in range(p - 1)], anchor, rules, games, seed
+    )
+
+
+def match_vs_opponents(
+    agent: Any,
+    name: str,
+    opponents: list[Any],
+    opponent_name: str,
+    rules: RuleConfig,
+    games: int,
+    seed: int,
+) -> tuple[float, float]:
+    """Win rate and mean score of ``agent`` with ``opponents`` in every other seat."""
+    p = rules.num_players
+    if len(opponents) != p - 1:
+        raise ValueError(f"Expected {p - 1} opponents, got {len(opponents)}")
+    if p == 2:
         res = Arena(rules=rules, n_games=games, seed=seed).play(
-            agent, build_agent(anchor), name_a=name, name_b=anchor
+            agent, opponents[0], name_a=name, name_b=opponent_name
         )
         return res.a_winrate, res.a_mean_score
-    p = rules.num_players
-    table = [agent] + [build_agent(anchor) for _ in range(p - 1)]
-    names = [name] + [f"{anchor}_{k}" for k in range(p - 1)]
+    names = [name] + [f"{opponent_name}_{k}" for k in range(p - 1)]
     r = MultiplayerArena(rules=rules, n_deals=max(1, games // p), seed=seed + 7).play(
-        table, names
+        [agent] + list(opponents), names
     )
     return r.winrate(name), r.mean_score[name]
+
+
+def kept_snapshots(out_dir: str) -> list[tuple[int, str]]:
+    """The run directory's ``ckpt_step<N>.pt`` files as (step, path), oldest first."""
+    found = []
+    for path in glob.glob(os.path.join(out_dir, "ckpt_step*.pt")):
+        m = re.search(r"ckpt_step(\d+)\.pt$", path)
+        if m:
+            found.append((int(m.group(1)), path))
+    return sorted(found)
+
+
+def pick_past_snapshots(
+    snapshots: list[tuple[int, str]], step: int
+) -> dict[str, tuple[int, str]]:
+    """Choose the snapshots an evaluation at ``step`` plays against.
+
+    ``prev`` is the newest snapshot older than ``step``; ``half`` is the one
+    nearest ``step / 2``. Beating ``prev`` but not ``half`` is what cycling
+    looks like. Empty until a snapshot older than ``step`` exists; with a single
+    snapshot both names point at it.
+    """
+    older = [s for s in snapshots if s[0] < step]
+    if not older:
+        return {}
+    half = min(older, key=lambda s: (abs(s[0] - step / 2), s[0]))
+    return {"prev": older[-1], "half": half}
+
+
+def match_vs_past(
+    agent: Any,
+    name: str,
+    snapshot: str,
+    rules: RuleConfig,
+    games: int,
+    seed: int,
+    device: str = "cpu",
+) -> tuple[float, float]:
+    """Win rate and mean score of ``agent`` against its own policy from ``snapshot``.
+
+    The past policy fills every other seat, as the anchors do. A per-seat
+    policy (``seat<N>``) faces the same seat's past policy.
+    """
+    m = re.fullmatch(r"seat(\d+)", name)
+    spec = f"ckpt:{snapshot}#seat{m.group(1)}" if m else f"ckpt:{snapshot}"
+    past = build_agent(spec, device=device)
+    # One loaded agent in several seats: the arena gives each seat its own copy.
+    return match_vs_opponents(
+        agent, name, [past] * (rules.num_players - 1), "past", rules, games, seed
+    )
 
 
 def eval_fieldnames(names: list[str]) -> list[str]:
@@ -359,6 +430,10 @@ def eval_fieldnames(names: list[str]) -> list[str]:
     for n in names:
         for anchor in ANCHORS:
             fields += [f"{n}_vs_{anchor}_winrate", f"{n}_vs_{anchor}_score"]
+    for ref in PAST_REFS:
+        fields.append(f"{ref}_step")
+        for n in names:
+            fields += [f"{n}_vs_{ref}_winrate", f"{n}_vs_{ref}_score"]
     return fields
 
 
@@ -368,8 +443,13 @@ def evaluate(
     eval_deals: int,
     anchor_games: int,
     eval_seed: int,
+    past: Optional[dict[str, tuple[int, str]]] = None,
 ) -> dict[str, Any]:
     """Run the evaluation suite and return a flat row of results.
+
+    ``past`` maps a reference name (see :data:`PAST_REFS`) to the (step, path)
+    of an earlier snapshot of this run; each policy then also plays its own
+    past self from that snapshot, at ``anchor_games`` games.
 
     The ``_table`` key holds a printable head-to-head table (empty when there is
     only one policy). Fixed seeds make successive evaluations comparable rather
@@ -400,6 +480,23 @@ def evaluate(
                 except Exception as exc:
                     # Anchors are diagnostics; a failure here must not end a run.
                     row[f"{n}_vs_{anchor}_error"] = repr(exc)
+
+        device = str(getattr(trainer, "device", "cpu"))
+        played: dict[tuple[str, str], tuple[float, float]] = {}
+        for ref, (snap_step, path) in (past or {}).items():
+            row[f"{ref}_step"] = snap_step
+            for agent, n in zip(agents, names):
+                try:
+                    # prev and half are the same file early in a run.
+                    if (n, path) not in played:
+                        played[(n, path)] = match_vs_past(
+                            agent, n, path, rules, anchor_games, eval_seed, device
+                        )
+                    wr, sc = played[(n, path)]
+                    row[f"{n}_vs_{ref}_winrate"] = wr
+                    row[f"{n}_vs_{ref}_score"] = sc
+                except Exception as exc:
+                    row[f"{n}_vs_{ref}_error"] = repr(exc)
         return row
     finally:
         for m, was_training in zip(models, modes):
@@ -563,6 +660,7 @@ class TrainOptions:
     eval_deals: int = 40
     anchor_games: int = 40
     eval_seed: int = 98765
+    past_eval: bool = True  # also play each policy against its own kept snapshots
     max_hours: Optional[float] = None
     log_every: int = 1
     print_every: int = 20
@@ -903,7 +1001,14 @@ def _run_eval(
 ) -> None:
     emit(f"\n--- evaluation at {step:,} steps ---")
     try:
-        ev = evaluate(trainer, rules, opts.eval_deals, opts.anchor_games, opts.eval_seed)
+        past = (
+            pick_past_snapshots(kept_snapshots(opts.out_dir), step)
+            if opts.out_dir and opts.past_eval
+            else {}
+        )
+        ev = evaluate(
+            trainer, rules, opts.eval_deals, opts.anchor_games, opts.eval_seed, past
+        )
     except Exception as exc:
         emit(f"evaluation failed (continuing): {exc!r}")
         return
@@ -914,9 +1019,16 @@ def _run_eval(
         eval_log.write(ev)
     if table:
         emit(table)
-    anchors = {k: v for k, v in ev.items() if "_vs_" in k and k.endswith("winrate")}
+    def winrates(opponent: str) -> str:
+        found = {k: v for k, v in ev.items() if k.endswith(f"_vs_{opponent}_winrate")}
+        return "  ".join(f"{k}={v:.3f}" for k, v in sorted(found.items()))
+
+    anchors = "  ".join(filter(None, (winrates(a) for a in ANCHORS)))
     if anchors:
-        emit("  vs anchors: " + "  ".join(f"{k}={v:.3f}" for k, v in sorted(anchors.items())))
+        emit("  vs anchors: " + anchors)
+    for ref in PAST_REFS:
+        if winrates(ref):
+            emit(f"  vs own snapshot at step {ev[f'{ref}_step']:,} ({ref}): " + winrates(ref))
     errors = {k: v for k, v in ev.items() if k.endswith("_error")}
     for k, v in errors.items():
         emit(f"  {k}: {v}")
@@ -971,6 +1083,10 @@ def add_train_arguments(parser: argparse.ArgumentParser) -> None:
         "--eval-seed", type=int, default=None,
         help="Seed for evaluation deals (default: eval.seed or 98765)",
     )
+    parser.add_argument(
+        "--no-past-eval", action="store_true",
+        help="Skip the evaluation matches against this run's own kept snapshots",
+    )
     parser.add_argument("--device", type=str, default=None, help="Override algo.device")
     parser.add_argument(
         "--seed", type=int, default=None, help="Seed for model initialization (overrides seed)"
@@ -1011,6 +1127,7 @@ def run_from_args(args: argparse.Namespace) -> TrainResult:
         eval_deals=int(_pick(args.eval_deals, ev, "deals", 40)),
         anchor_games=int(_pick(args.anchor_games, ev, "anchor_games", 40)),
         eval_seed=int(_pick(args.eval_seed, ev, "seed", 98765)),
+        past_eval=not getattr(args, "no_past_eval", False),
         max_hours=args.max_hours,
         log_every=args.log_every,
         print_every=args.print_every,

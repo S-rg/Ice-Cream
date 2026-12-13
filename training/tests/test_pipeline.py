@@ -19,6 +19,7 @@ from icecream_rl.experiments.pipeline import (
     TrainOptions,
     build_run,
     evaluate,
+    pick_past_snapshots,
     resolve_model_cfg,
     train,
 )
@@ -223,3 +224,67 @@ def test_multiplayer_round_robin_plays_every_table():
     rows = {r["name"]: r for r in res.standings()}
     assert all(r["tables"] == 4 and r["games"] == 16 for r in rows.values())
     assert "| rank |" in format_multiplayer_standings(res)
+
+
+# ------------------------------------------------------- past-snapshot matches
+
+
+def test_pick_past_snapshots():
+    snaps = [(100, "a"), (200, "b"), (300, "c"), (400, "d")]
+    assert pick_past_snapshots(snaps, 100) == {}
+    assert pick_past_snapshots(snaps, 150) == {"prev": (100, "a"), "half": (100, "a")}
+    # Never the current step's own snapshot, and half is nearest step / 2.
+    assert pick_past_snapshots(snaps, 400) == {"prev": (300, "c"), "half": (200, "b")}
+
+
+def _eval_rows(out):
+    import csv
+
+    with open(os.path.join(out, "eval.csv"), newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_eval_plays_past_snapshots_per_seat(tmp_path):
+    out = str(tmp_path / "run")
+    opts = dict(QUIET, eval_every=16, snapshot_every=16, anchor_games=4, eval_deals=1)
+    train(build_run(cfg_4p(), max_steps=48), TrainOptions(out_dir=out, **opts))
+    rows = _eval_rows(out)
+    assert len(rows) >= 2
+    # The first evaluation has no older snapshot to play.
+    assert rows[0]["prev_step"] == "" and rows[0]["seat0_vs_prev_winrate"] == ""
+    last = rows[-1]
+    assert int(last["prev_step"]) < int(last["step"])
+    assert int(last["half_step"]) <= int(last["prev_step"])
+    for seat in range(4):
+        for ref in ("prev", "half"):
+            assert 0.0 <= float(last[f"seat{seat}_vs_{ref}_winrate"]) <= 1.0
+    assert not [k for k in last if k and k.endswith("_error")]
+
+
+def test_eval_plays_past_snapshots_two_player(tmp_path):
+    out = str(tmp_path / "run")
+    opts = dict(QUIET, eval_every=16, snapshot_every=16, anchor_games=2, eval_deals=1)
+    train(build_run(cfg_2p_ppo(), max_steps=48), TrainOptions(out_dir=out, **opts))
+    last = _eval_rows(out)[-1]
+    assert 0.0 <= float(last["policy_vs_prev_winrate"]) <= 1.0
+
+
+def test_past_eval_can_be_disabled(tmp_path):
+    out = str(tmp_path / "run")
+    opts = dict(QUIET, eval_every=16, snapshot_every=16, anchor_games=4, eval_deals=1)
+    train(build_run(cfg_4p(), max_steps=48), TrainOptions(out_dir=out, past_eval=False, **opts))
+    assert all(r["prev_step"] == "" for r in _eval_rows(out))
+
+
+@pytest.mark.parametrize("make_cfg", [cfg_4p, cfg_2p_ppo])
+def test_cosine_schedule_checkpoint_reloads(tmp_path, make_cfg):
+    # The cosine schedule used to leave a NumPy scalar in the optimizer state,
+    # which torch.load refuses, so such a run could be neither resumed nor played.
+    cfg = make_cfg()
+    cfg["algo"]["lr_schedule"] = "cosine"
+    out = str(tmp_path / "run")
+    train(build_run(cfg, max_steps=32), TrainOptions(out_dir=out, **QUIET))
+    latest = os.path.join(out, "ckpt_latest.pt")
+    assert build_agent(f"ckpt:{latest}") is not None
+    res = train(build_run(cfg, max_steps=64), TrainOptions(out_dir=out, resume=True, **QUIET))
+    assert res.total_steps >= 64

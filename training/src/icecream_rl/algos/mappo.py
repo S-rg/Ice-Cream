@@ -294,7 +294,9 @@ class MAPPOTrainer(OnPolicyLeagueMixin, Trainer):
         if self.lr_schedule == "linear_decay":
             current_lr = self.base_lr * (1.0 - progress)
         elif self.lr_schedule == "cosine":
-            current_lr = self.base_lr * 0.5 * (1.0 + np.cos(np.pi * progress))
+            # float(): a NumPy scalar in the optimizer state makes the checkpoint
+            # unreadable by torch.load, which only unpickles plain types.
+            current_lr = float(self.base_lr * 0.5 * (1.0 + np.cos(np.pi * progress)))
         else:
             current_lr = self.base_lr
 
