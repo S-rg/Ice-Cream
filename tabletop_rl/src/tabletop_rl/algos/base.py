@@ -1,83 +1,292 @@
-"""Base Trainer class and CheckpointManifest specification."""
+"""Trainer base classes and the checkpoint format.
+
+Every algorithm is a :class:`Trainer`. Those that learn from games they play
+derive from :class:`GameLearner`, which owns a
+:class:`~tabletop_rl.rollout.collector.MultiSeatCollector` and implements the
+*learner interface* (``begin_collect`` / ``policy_fn`` / ``emit`` /
+``end_collect``). The population league drives the same interface from its
+own collector, so any game-playing algorithm can share tables with others.
+
+Checkpoints are one ``torch.save`` dict::
+
+    {"manifest": {...}, "policies": [policy, ...], "trainer_state": {...}}
+
+Each policy is self-describing (``kind: neural`` with a model config, spec and
+weights, or ``kind: table``), so ``ckpt:`` agent specs load any algorithm's
+policies without knowing the algorithm.
+"""
 
 from __future__ import annotations
 
+import copy
+import os
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
-from typing import Any, Optional
+from typing import Any, Callable, Optional, Sequence
+
+import numpy as np
 import torch
 
-from icecream import (
-    ACTION_LAYOUT_VERSION,
-    INFOSET_SCHEMA_VERSION,
-    RuleConfig,
-    __version__ as icecream_ver,
-)
-from icecream_rl.models.base import PolicyNet
-from icecream_rl.obs.flat import FLAT_OBS_VERSION
-from icecream_rl.obs.privileged import PRIV_OBS_VERSION
+import tabletop_rl
+from tabletop_rl.agents.base import Agent
+from tabletop_rl.core.game import Game, GameSpec, require
+from tabletop_rl.nn.base import ModelSpec, PolicyNet
+from tabletop_rl.nn.registry import build_model
+from tabletop_rl.opponents.provider import OpponentProvider, SelfPlay
+from tabletop_rl.rollout.collector import MultiSeatCollector, PolicyContext, SeatTransition
 
 
 @dataclass
 class CheckpointManifest:
-    model_name: str
-    config: dict[str, Any]
-    obs_view: str
-    icecream_version: str
-    action_layout_version: int
-    infoset_schema_version: int
-    rules_hash: str
+    algo_name: str
+    game_id: str
+    spec_hash: str
+    spec: dict[str, Any]
     total_steps: int
-    algo_name: str = "ppo"
     hparams: dict[str, Any] = field(default_factory=dict)
-    flat_obs_version: int = FLAT_OBS_VERSION
-    priv_obs_version: int = PRIV_OBS_VERSION
+    library_version: str = tabletop_rl.__version__
+    format_version: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
-# Views whose encoders do not include the flat observation.
-_NON_FLAT_VIEWS = ("tokens", "text")
+def neural_policy(name: str, model: PolicyNet, temperature: float = 0.0) -> dict[str, Any]:
+    return {
+        "name": name,
+        "kind": "neural",
+        "model_cfg": dict(model.model_cfg),
+        "model_spec": model.spec.to_dict(),
+        "state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
+        "temperature": float(temperature),
+    }
 
 
-def check_flat_obs_version(manifest: dict[str, Any]) -> None:
-    """Reject a checkpoint trained on a different flat-observation layout.
+def table_policy(name: str, table: dict[str, np.ndarray], temperature: float = 1.0) -> dict[str, Any]:
+    return {"name": name, "kind": "table", "table": {k: np.asarray(v, dtype=np.float64) for k, v in table.items()},
+            "temperature": float(temperature)}
 
-    Manifests written before the field existed used layout 1. Token and text
-    models never see the flat vector, so they skip that check. Every neural
-    critic reads the privileged vector, so its layout is checked for all.
-    """
-    priv = int(manifest.get("priv_obs_version", 1))
-    if priv != PRIV_OBS_VERSION:
-        raise ValueError(
-            f"Checkpoint uses privileged critic layout v{priv}, but this code uses "
-            f"v{PRIV_OBS_VERSION}; retrain it (the critic input size changed)"
-        )
-    if manifest.get("obs_view") in _NON_FLAT_VIEWS:
-        return
-    found = int(manifest.get("flat_obs_version", 1))
-    if found != FLAT_OBS_VERSION:
-        raise ValueError(
-            f"Checkpoint uses flat observation layout v{found}, but this code uses "
-            f"v{FLAT_OBS_VERSION}; retrain it (the observation size changed)"
-        )
+
+def agent_from_policy(entry: dict[str, Any], temperature: Optional[float] = None, device: str = "cpu") -> Agent:
+    from tabletop_rl.agents.simple import NeuralAgent, TablePolicyAgent
+
+    t = entry.get("temperature", 0.0) if temperature is None else temperature
+    if entry["kind"] == "neural":
+        model = build_model(dict(entry["model_cfg"]), ModelSpec.from_dict(entry["model_spec"]))
+        model.load_state_dict(entry["state_dict"])
+        model.eval()
+        return NeuralAgent(model, temperature=t, device=device, name=entry["name"])
+    if entry["kind"] == "table":
+        return TablePolicyAgent(entry["table"], temperature=t, name=entry["name"])
+    raise ValueError(f"Unknown policy kind {entry['kind']!r}")
 
 
 class Trainer(ABC):
-    """Abstract base trainer governing policy optimization independently of model choice."""
+    """Base of every algorithm."""
+
+    algo_name: str = "base"
+    plays_to_learn: bool = True  # learns from the games it plays (False: tree search on its own simulations)
+    eval_temperature: float = 0.0  # how its policies play in evaluation and as snapshots
+    required_capabilities: tuple[str, ...] = ()
+
+    def __init__(self, make_game: Callable[[], Game], seed: Optional[int] = None, device: str = "cpu",
+                 max_total_steps: int = 100_000, game_id: str = "custom") -> None:
+        self.make_game = make_game
+        probe = make_game()
+        require(probe, *self.required_capabilities, by=self.algo_name)
+        self.spec: GameSpec = probe.spec
+        self.num_players = self.spec.num_players
+        self.num_actions = self.spec.num_actions
+        self.seed = seed
+        self.rng = np.random.default_rng(seed)
+        self.device = torch.device(device)
+        self.max_total_steps = int(max_total_steps)
+        self.game_id = game_id
+        self.total_steps = 0
+
+    # ------------------------------------------------------------ to implement
 
     @abstractmethod
     def train_step(self) -> dict[str, float]:
-        """Perform one data collection and parameter update cycle."""
-        ...
+        """One collect-and-update cycle. Advances ``total_steps``."""
 
     @abstractmethod
+    def policies(self) -> list[dict[str, Any]]:
+        """The playable policies (see :func:`neural_policy`, :func:`table_policy`)."""
+
+    def trainer_state(self) -> dict[str, Any]:
+        """Everything else needed to resume (optimizers, buffers, RNG...)."""
+        return {}
+
+    def load_trainer_state(self, state: dict[str, Any], policies: list[dict[str, Any]]) -> None:
+        """Restore from :meth:`trainer_state` and the saved policies."""
+
+    def hparams(self) -> dict[str, Any]:
+        return {}
+
+    # ------------------------------------------------------------ opponents
+
+    def set_opponents(self, provider: OpponentProvider) -> None:
+        """Choose who plays the seats the learner does not (default: self-play)."""
+
+    # ------------------------------------------------------------ agents
+
+    def eval_agents(self, temperature: Optional[float] = None) -> list[Agent]:
+        t = self.eval_temperature if temperature is None else temperature
+        return [agent_from_policy(p, temperature=t, device="cpu") for p in self.policies()]
+
+    def snapshot_agents(self, temperature: Optional[float] = None) -> list[Agent]:
+        """Frozen copies of the current policies (they do not change as training goes on)."""
+        return self.eval_agents(temperature)
+
+    def policy_names(self) -> list[str]:
+        return [p["name"] for p in self.policies()]
+
+    # ------------------------------------------------------------ checkpoints
+
+    def manifest(self) -> CheckpointManifest:
+        return CheckpointManifest(
+            algo_name=self.algo_name, game_id=self.game_id, spec_hash=self.spec.spec_hash(),
+            spec=self.spec.describe(), total_steps=int(self.total_steps), hparams=self.hparams(),
+        )
+
     def save_checkpoint(self, path: str) -> CheckpointManifest:
-        """Save network weights and manifest to disk."""
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        m = self.manifest()
+        torch.save({"manifest": m.to_dict(), "policies": self.policies(), "trainer_state": self.trainer_state()},
+                   path)
+        return m
+
+    def load_checkpoint(self, path: str) -> None:
+        ckpt = torch.load(path, map_location=self.device, weights_only=False)
+        m = ckpt["manifest"]
+        if m.get("algo_name") != self.algo_name:
+            raise ValueError(f"Checkpoint was written by {m.get('algo_name')!r}, not {self.algo_name!r}")
+        if m.get("spec_hash") != self.spec.spec_hash():
+            raise ValueError(
+                f"Checkpoint is for game spec {m.get('spec_hash')} ({m.get('spec', {}).get('name')}), "
+                f"but this game is {self.spec.spec_hash()}: action and observation layouts differ."
+            )
+        self.total_steps = int(m.get("total_steps", 0))
+        self.load_trainer_state(ckpt.get("trainer_state", {}), ckpt["policies"])
+
+
+def build_models(spec: GameSpec, model_cfg: Optional[dict[str, Any]], n: int,
+                 seat_model_cfgs: Optional[Sequence[dict[str, Any]]] = None,
+                 default: Optional[dict[str, Any]] = None) -> list[PolicyNet]:
+    """``n`` independently initialised networks; ``seat_model_cfgs[i]`` is merged over the base config."""
+    base = {**(default or {}), **(model_cfg or {})}
+    out = []
+    for i in range(n):
+        cfg = copy.deepcopy(base)
+        if seat_model_cfgs:
+            cfg.update(copy.deepcopy(seat_model_cfgs[i % len(seat_model_cfgs)]))
+        out.append(build_model(cfg, spec))
+    return out
+
+
+def load_policy_weights(models: Sequence[PolicyNet], policies: list[dict[str, Any]]) -> None:
+    neural = [p for p in policies if p["kind"] == "neural"]
+    if len(neural) != len(models):
+        raise ValueError(f"Checkpoint holds {len(neural)} networks, this trainer has {len(models)}; "
+                         "shared_policy and the number of players must match.")
+    for m, p in zip(models, neural):
+        m.load_state_dict(p["state_dict"])
+
+
+class GameLearner(Trainer):
+    """A trainer that learns from the games it plays, through a multi-seat collector.
+
+    ``shared_policy=True``: one learner plays every seat it holds. ``False``: one
+    learner per seat (``learner_of(seat) == seat``), each with its own network.
+    """
+
+    def __init__(self, make_game: Callable[[], Game], shared_policy: bool = True, num_envs: int = 16,
+                 rollout_steps: int = 32, opponents: Optional[OpponentProvider] = None,
+                 reward_scale: float = 1.0, shaping_weight: float = 0.0, **kw: Any) -> None:
+        super().__init__(make_game, **kw)
+        self.shared_policy = bool(shared_policy)
+        self.num_learners = 1 if self.shared_policy else self.num_players
+        self.num_envs = int(num_envs)
+        self.rollout_steps = int(rollout_steps)
+        self.reward_scale = float(reward_scale)
+        self.shaping_weight = float(shaping_weight)
+        self.opponents = (opponents or SelfPlay()).bind(self.num_players)
+        self._ready = False  # subclasses call finish_init() once their own state exists
+        self.collector = MultiSeatCollector(
+            make_game, self.num_envs, lineup_fn=self.opponents, seed=self.seed,
+            on_episode_start=self._episode_start_hook, on_episode_end=self._episode_end_hook,
+        )
+
+    def finish_init(self) -> None:
+        """Call at the end of a subclass ``__init__``."""
+        self._ready = True
+        self.bind_envs(self.num_envs)
+
+    def learner_of(self, seat: int) -> int:
+        return 0 if self.shared_policy else seat
+
+    def set_opponents(self, provider: OpponentProvider) -> None:
+        self.opponents = provider.bind(self.num_players)
+        self.collector.set_lineup(self.opponents)
+        self.collector.restart_all()
+        self.bind_envs(self.num_envs)
+
+    def _episode_start_hook(self, env: int, controllers: list[Any]) -> None:
+        if not self._ready:
+            return
+        self.on_episode_start(env, [s for s, c in enumerate(controllers) if isinstance(c, (int, np.integer))])
+
+    def _episode_end_hook(self, env: int, controllers: list[Any], returns: np.ndarray, length: int) -> None:
+        self.opponents.on_result(controllers, returns)
+
+    # ------------------------------------------------------------ learner interface
+
+    def bind_envs(self, num_envs: int) -> None:
+        """Reset per-game state for a collector of ``num_envs`` games."""
+
+    def on_episode_start(self, env: int, learner_seats: list[int]) -> None:
+        """A new game started in ``env``."""
+
+    def begin_collect(self) -> None:
+        pass
+
+    @abstractmethod
+    def policy_fn(self, seat: int, idxs: list[int], obs: list[Any], masks: np.ndarray,
+                  ctx: PolicyContext) -> tuple[np.ndarray, Optional[Sequence[Any]]]:
         ...
 
     @abstractmethod
-    def load_checkpoint(self, path: str) -> None:
-        """Load network weights and verify compatibility."""
+    def emit(self, t: SeatTransition) -> None:
         ...
+
+    def end_collect(self) -> dict[str, float]:
+        return {"steps": float(self.total_steps)}
+
+    def train_step(self) -> dict[str, float]:
+        self.begin_collect()
+        before = self.collector.total_steps
+        self.collector.collect(self.rollout_steps, self.policy_fn, self.emit)
+        self.total_steps += self.collector.total_steps - before
+        metrics = self.end_collect()
+        metrics.update(self.return_metrics())
+        return metrics
+
+    def return_metrics(self) -> dict[str, float]:
+        out = {}
+        for p in range(self.num_players):
+            r = self.collector.mean_recent_return(p)
+            if r is not None:
+                out[f"p{p}_return"] = r
+        return out
+
+    @property
+    def recent_actions(self) -> list[list[int]]:
+        return self.collector.recent_actions
+
+    def reward(self, t: SeatTransition, gamma: float = 1.0) -> float:
+        from tabletop_rl.rollout.shaping import shaped_reward
+
+        return shaped_reward(t, gamma, self.shaping_weight, self.reward_scale)

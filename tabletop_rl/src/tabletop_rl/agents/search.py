@@ -1,81 +1,85 @@
-"""Determinized search agents (Monte Carlo and ISMCTS) using Determinizer."""
+"""Search agents: MCTS on top of any network, or with random rollouts.
+
+``mcts:simulations=200,net=runs/x/final.pt`` searches with a trained actor-critic
+(PPO, MAPPO, AlphaZero...): the actor's policy as priors, the critic's value at
+the leaves. Without ``net`` it uses random rollouts. On hidden-information
+games it searches over determinizations (``mode: ismcts`` or ``pimc``) and never
+reads hidden state directly.
+"""
 
 from __future__ import annotations
 
+from typing import Any, Optional
+
 import numpy as np
 
-from icecream import ActionLayout, Game, HeuristicPlayer, InfoSet, RandomPlayer, RuleConfig
-from icecream_rl.agents.base import Agent, AgentCaps, DecisionContext
-from icecream_rl.agents.registry import register_agent
+from tabletop_rl.agents.base import Agent, AgentCaps
+from tabletop_rl.agents.registry import register_agent
 
 
-@register_agent("determinized_mc")
-@register_agent("ismcts")
-class DeterminizedMCAgent(Agent):
-    """Monte Carlo planning agent over determinized consistent worlds."""
+@register_agent("mcts")
+class MCTSAgent(Agent):
+    caps = AgentCaps(needs_game=True)
 
-    caps = AgentCaps(
-        obs_view="raw",
-        stateful=False,
-        stochastic=True,
-        needs_simulator=True,
-        time_budget_ms=100,
-    )
+    def __init__(
+        self,
+        net: Any = None,
+        simulations: int = 100,
+        selection: str | dict = "puct",
+        c_puct: float = 1.5,
+        mode: str = "auto",  # auto | perfect | ismcts | pimc
+        worlds: int = 8,
+        temperature: float = 0.0,
+        rollouts: int = 1,
+        policy: Optional[str] = None,
+        device: str = "cpu",
+        name: Optional[str] = None,
+    ) -> None:
+        from tabletop_rl.search import MCTS, NetworkEvaluator, RolloutEvaluator
 
-    def __init__(self, n_worlds: int = 8, rollout_depth: int = 15) -> None:
-        self.n_worlds = n_worlds
-        self.rollout_depth = rollout_depth
+        model = None
+        if isinstance(net, str):
+            from tabletop_rl.experiments.store import load_agent
 
-    def act(self, obs: InfoSet, mask: np.ndarray, ctx: DecisionContext) -> int:
-        legal_actions = np.flatnonzero(mask)
-        if len(legal_actions) == 1:
-            return int(legal_actions[0])
+            path = net.split(":", 1)[1] if net.startswith("ckpt:") else net
+            if policy and "#" not in path:
+                path = f"{path}#{policy}"
+            model = load_agent(path, device=device).model
+        elif net is not None:
+            model = getattr(net, "model", net)
+        evaluator = NetworkEvaluator(model, device=device) if model is not None else RolloutEvaluator(rollouts=rollouts)
+        if isinstance(selection, str) and selection == "puct":
+            selection = {"type": "puct", "c_puct": c_puct}
+        self.mcts = MCTS(evaluator, simulations=simulations, selection=selection)
+        self.mode = mode
+        self.worlds = worlds
+        self.temperature = temperature
+        self.name = name or (f"mcts{simulations}" + ("+net" if model is not None else ""))
 
-        if ctx.determinizer is None:
-            # Fallback if no determinizer provided
-            return int(self.rng.choice(legal_actions))
+    def reset(self, player, spec, seed):
+        super().reset(player, spec, seed)
+        self.mcts.rng = np.random.default_rng(seed)
+        mode = self.mode
+        if mode == "auto":
+            mode = "perfect" if spec.perfect_information else "ismcts"
+        self._mode = mode
 
-        # Sample consistent worlds
-        worlds: list[Game] = ctx.determinizer.sample(self.n_worlds, rng=self.rng)
+    def _search(self, game):
+        from tabletop_rl.search import pimc_search
 
-        action_scores = np.zeros(len(legal_actions), dtype=np.float32)
+        if self._mode == "pimc":
+            return pimc_search(self.mcts, game, self.player, self.worlds)
+        self.mcts.determinize = self._mode == "ismcts"
+        return self.mcts.search(game, self.player)
 
-        # One rollout bot per seat, reset with the real rules so its action
-        # layout and seat match the game (the defaults are 2-player, seat 0).
-        sim_bots = []
-        for s in range(self.rules.num_players):
-            bot = HeuristicPlayer()
-            bot.reset(s, self.rules, int(self.rng.integers(0, 2**31 - 1)))
-            sim_bots.append(bot)
+    def act(self, obs, mask, ctx):
+        res = self._search(ctx.game)
+        if self.temperature <= 0:
+            return int(res.action) if mask[res.action] else int(np.argmax(np.where(mask, res.visits, -1)))
+        p = np.where(mask, res.visits, 0.0) ** (1.0 / self.temperature)
+        return int(self.rng.choice(len(p), p=p / p.sum()))
 
-        for a_idx, act in enumerate(legal_actions):
-            payoff_sum = 0.0
-            for g in worlds:
-                sim_game = g.copy()
-                try:
-                    sim_game.step(act)
-                except Exception:
-                    continue
-
-                # Rollout until termination or depth limit
-                depth = 0
-                while not sim_game.is_terminal and depth < self.rollout_depth:
-                    sim_curr = sim_game.current_player
-                    sim_mask = sim_game.legal_mask()
-                    sim_info = sim_game.infoset(sim_curr)
-                    sim_act = sim_bots[sim_curr].act(sim_info, sim_mask)
-                    sim_game.step(sim_act)
-                    depth += 1
-
-                # Evaluate outcome: opponent score - my score (higher is better)
-                scores = sim_game.returns()
-                my_score = scores[self.seat]
-                opp_score = np.mean(
-                    [scores[o] for o in range(self.rules.num_players) if o != self.seat]
-                )
-                payoff_sum += float(opp_score - my_score)
-
-            action_scores[a_idx] = payoff_sum / max(1, len(worlds))
-
-        best_idx = int(np.argmax(action_scores))
-        return int(legal_actions[best_idx])
+    def action_probs(self, obs, mask, ctx):
+        res = self._search(ctx.game)
+        p = np.where(mask, res.policy, 0.0)
+        return p / p.sum() if p.sum() > 0 else mask / mask.sum()

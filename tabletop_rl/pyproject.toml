@@ -3,13 +3,12 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "icecream-rl"
+name = "tabletop-rl"
 version = "0.1.0"
-description = "Reinforcement learning, neural models, evaluation, and leagues for Ice Cream"
+description = "Reinforcement learning, search and leagues for turn-based multiplayer games"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "icecream>=0.1.0",
     "numpy>=1.24.0",
     "torch>=2.0.0",
     "pyyaml>=6.0.0",
@@ -17,9 +16,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=7.0.0",
-]
+openspiel = ["open_spiel>=1.4"]
+pettingzoo = ["pettingzoo>=1.24"]
+dev = ["pytest>=7.0.0"]
+
+[project.scripts]
+tabletop-rl = "tabletop_rl.experiments.run:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tabletop_rl = ["py.typed", "experiments/configs/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

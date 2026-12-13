@@ -1,158 +1,230 @@
-"""Trajectory collection and GAE advantage estimation for recurrent PPO."""
+"""Runs many games at once and turns every learner decision into a transition.
+
+In a turn-based game a player acts, then waits while others act. For a learner
+in that seat, the *next state* of a decision is that player's next decision (or
+the end of the game), not the next step of the shared game.
+:class:`MultiSeatCollector` does that bookkeeping across ``num_envs`` games and
+hands each finished decision to its learner as a :class:`SeatTransition`.
+
+Who plays each seat is decided when a game starts, by a lineup function
+(usually an :class:`~tabletop_rl.opponents.OpponentProvider`). A seat's
+controller is a learner index (an int; learner 0 in single-learner training) or
+a frozen :class:`~tabletop_rl.agents.Agent`, whose seats produce no transitions.
+One collector can drive several learners at once (the population league).
+
+When the game implements ``potential(player)``, each transition carries the
+potential at the decision (``phi``) and at the player's next decision
+(``next_phi``, 0 at the end) for potential-based shaping.
+"""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Optional
-import numpy as np
-import torch
+import copy
+from dataclasses import dataclass
+from typing import Any, Callable, Optional, Sequence
 
-from icecream_rl.obs.tokens import TokensBatch
+import numpy as np
+
+from tabletop_rl.agents.base import Agent, DecisionContext
+from tabletop_rl.core.game import Game, capabilities_of
+from tabletop_rl.core.vec import VecGame
 
 
 @dataclass
-class Transition:
+class SeatTransition:
+    env: int
+    seat: int
     obs: Any
     mask: np.ndarray
     action: int
-    logprob: float
-    value: float
     reward: float
     done: bool
-    state: Optional[np.ndarray] = None
-    belief_target: Optional[np.ndarray] = None
-    privileged: Optional[np.ndarray] = None
-    env_idx: Optional[int] = None
-    """Index of the vectorized environment this transition came from.
-
-    A single buffer interleaves transitions from ``num_envs`` concurrent games,
-    so GAE must not bootstrap from the chronologically-next transition unless it
-    belongs to the same environment. ``compute_gae`` uses this field to group
-    transitions when it is populated, and falls back to flat sequential
-    behaviour when it is ``None``.
-    """
+    next_obs: Any = None
+    next_mask: Optional[np.ndarray] = None
+    phi: float = 0.0
+    next_phi: float = 0.0
+    meta: Any = None
+    returns: Optional[np.ndarray] = None  # every player's final return, on the done transition
 
 
-class TrajectoryBuffer:
-    """Stores transitions and computes GAE advantages."""
+class PolicyContext:
+    """What a learner's ``policy_fn`` may read about the games it acts in."""
 
-    def __init__(self, gamma: float = 1.0, gae_lambda: float = 0.95) -> None:
-        self.gamma = gamma
-        self.gae_lambda = gae_lambda
-        self.transitions: list[Transition] = []
-        # Open (non-terminal) trajectory tails held back by hold_open_tails():
-        # they are learned from in the next rollout, once what follows is known.
-        self._held: list[Transition] = []
-        # Bootstrap value per env group, set by hold_open_tails().
-        self._bootstrap: dict[int, float] = {}
+    def __init__(self, collector: "MultiSeatCollector") -> None:
+        self._c = collector
 
-    def add(self, transition: Transition) -> None:
-        self.transitions.append(transition)
+    def game(self, env: int) -> Game:
+        return self._c.vec.games[env]
 
-    def __len__(self) -> int:
-        return len(self.transitions)
+    @property
+    def spec(self):
+        return self._c.vec.spec
 
-    def clear(self) -> None:
-        """Drop everything, including transitions held over from the last rollout."""
-        self.transitions.clear()
-        self._held = []
-        self._bootstrap = {}
 
-    def begin_rollout(self) -> None:
-        """Start a new rollout, keeping the transitions ``hold_open_tails`` held back.
+# policy_fn(seat, env_indices, obs_list, masks, ctx) -> (actions, metas or None)
+PolicyFn = Callable[[int, list[int], list[Any], np.ndarray, PolicyContext], tuple[np.ndarray, Optional[Sequence[Any]]]]
+LineupFn = Callable[[int, np.random.Generator], list[Any]]
 
-        They come first, so each environment's sequence stays chronological.
-        """
-        self.transitions = list(self._held)
-        self._held = []
-        self._bootstrap = {}
 
-    def hold_open_tails(self) -> None:
-        """Hold back each environment's last transition when its game is still running.
+def learner_index(ctrl: Any) -> Optional[int]:
+    if isinstance(ctrl, (int, np.integer)) and not isinstance(ctrl, bool):
+        return int(ctrl)
+    return None
 
-        A rollout usually stops in the middle of a game. The return of the
-        last decision made there is not known yet, and treating what follows
-        as worth zero biases every advantage before it. Instead that decision
-        is kept for the next rollout (``begin_rollout``), where it is followed
-        by the rest of its game, and the decisions before it bootstrap from
-        its value estimate (``compute_gae``). Needs ``env_idx``; a buffer
-        without it is left alone. Calling it again before the next
-        ``begin_rollout`` does nothing.
-        """
-        if self._held:
-            return
-        if not self.transitions or any(tr.env_idx is None for tr in self.transitions):
-            return
-        last: dict[int, int] = {}
-        for t, tr in enumerate(self.transitions):
-            last[int(tr.env_idx)] = t
-        drop = {t for t in last.values() if not self.transitions[t].done}
-        if not drop:
-            return
-        for t in sorted(drop):
-            tr = self.transitions[t]
-            self._held.append(tr)
-            self._bootstrap[int(tr.env_idx)] = float(tr.value)
-        self.transitions = [tr for t, tr in enumerate(self.transitions) if t not in drop]
 
-    def compute_gae(
-        self, last_val: float = 0.0
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Compute Generalized Advantage Estimator (GAE) and returns.
+def self_play_lineup(num_players: int) -> LineupFn:
+    return lambda env, rng: [0] * num_players
 
-        When transitions carry ``env_idx``, GAE is computed independently within
-        each environment's sub-sequence and written back in buffer order, and a
-        sequence cut off by the end of the rollout bootstraps from the value of
-        the transition ``hold_open_tails`` held back. This
-        matters whenever one buffer holds transitions from several concurrent
-        games: bootstrapping a value from an unrelated game's next step mixes
-        trajectories and biases the advantage estimate.
-        """
-        n = len(self.transitions)
-        advantages = np.zeros(n, dtype=np.float32)
-        returns = np.zeros(n, dtype=np.float32)
-        if n == 0:
-            return advantages, returns
 
-        groups = self._index_groups()
-        for idx_seq in groups:
-            last_gae = 0.0
-            # The value of the decision held back after this group's last
-            # transition, when there is one (see hold_open_tails).
-            env_key = self.transitions[idx_seq[0]].env_idx
-            tail_val = (
-                self._bootstrap.get(int(env_key), last_val) if env_key is not None else last_val
-            )
-            for pos in reversed(range(len(idx_seq))):
-                t = idx_seq[pos]
-                tr = self.transitions[t]
-                next_val = (
-                    tail_val
-                    if pos == len(idx_seq) - 1
-                    else self.transitions[idx_seq[pos + 1]].value
-                )
-                next_non_terminal = 0.0 if tr.done else 1.0
+class MultiSeatCollector:
+    def __init__(
+        self,
+        make_game: Callable[[], Game],
+        num_envs: int,
+        lineup_fn: Optional[LineupFn] = None,
+        seed: Optional[int] = None,
+        on_episode_start: Optional[Callable[[int, list[Any]], None]] = None,
+        on_episode_end: Optional[Callable[[int, list[Any], np.ndarray, int], None]] = None,
+        record_actions: bool = False,
+        use_potential: bool = True,
+    ) -> None:
+        self.vec = VecGame(make_game, num_envs=num_envs, seed=None if seed is None else seed + 1)
+        self.spec = self.vec.spec
+        self.num_envs = num_envs
+        self.num_players = self.spec.num_players
+        self.rng = np.random.default_rng(seed)
+        self.lineup_fn = lineup_fn or self_play_lineup(self.num_players)
+        self.on_episode_start = on_episode_start
+        self.on_episode_end = on_episode_end
+        self.record_actions = record_actions
+        self.use_potential = use_potential and "potential" in capabilities_of(self.vec.games[0])
+        self.ctx = PolicyContext(self)
+        p = self.num_players
+        self.pending: list[list[Optional[dict[str, Any]]]] = [[None] * p for _ in range(num_envs)]
+        self.controllers: list[list[Any]] = [[0] * p for _ in range(num_envs)]
+        self.action_log: list[list[tuple[int, int]]] = [[] for _ in range(num_envs)]
+        self.total_steps = 0
+        self.episodes = 0
+        self.recent_returns: list[list[float]] = [[] for _ in range(p)]
+        self.recent_actions: list[list[int]] = [[] for _ in range(p)]
+        for i in range(num_envs):
+            self._start_episode(i)
 
-                delta = tr.reward + self.gamma * next_val * next_non_terminal - tr.value
-                last_gae = (
-                    delta
-                    + self.gamma * self.gae_lambda * next_non_terminal * last_gae
-                )
-                advantages[t] = last_gae
-                returns[t] = advantages[t] + tr.value
+    def set_lineup(self, lineup_fn: LineupFn) -> None:
+        self.lineup_fn = lineup_fn
 
-        return advantages, returns
+    def restart_all(self) -> None:
+        """Abandon every game in progress (e.g. after changing the lineup) and deal new ones."""
+        for i in range(self.num_envs):
+            self.vec.reset_one(i)
+            self._start_episode(i)
 
-    def _index_groups(self) -> list[list[int]]:
-        """Group buffer positions into per-environment chronological sequences.
+    # ------------------------------------------------------------ episodes
 
-        Returns a single group spanning the whole buffer when ``env_idx`` is not
-        populated, which preserves the original flat behaviour.
-        """
-        if any(tr.env_idx is None for tr in self.transitions):
-            return [list(range(len(self.transitions)))]
+    def _start_episode(self, i: int) -> None:
+        ctrl = list(self.lineup_fn(i, self.rng))
+        if len(ctrl) != self.num_players:
+            raise ValueError(f"lineup returned {len(ctrl)} controllers for {self.num_players} seats")
+        for seat, c in enumerate(ctrl):
+            if learner_index(c) is None:
+                a = c.copy() if hasattr(c, "copy") else copy.copy(c)
+                a.reset(seat, self.spec, int(self.rng.integers(0, 2**31 - 1)))
+                ctrl[seat] = a
+        self.controllers[i] = ctrl
+        self.pending[i] = [None] * self.num_players
+        self.action_log[i] = []
+        if self.on_episode_start is not None:
+            self.on_episode_start(i, ctrl)
 
-        by_env: dict[int, list[int]] = {}
-        for t, tr in enumerate(self.transitions):
-            by_env.setdefault(int(tr.env_idx), []).append(t)
-        return [by_env[k] for k in sorted(by_env)]
+    def learner_seats(self, i: int, learner: int = 0) -> list[int]:
+        return [s for s in range(self.num_players) if learner_index(self.controllers[i][s]) == learner]
+
+    # ------------------------------------------------------------ collection
+
+    def collect(self, steps: int, policy_fn: PolicyFn, emit: Callable[[SeatTransition], None]) -> None:
+        self.recent_actions = [[] for _ in range(self.num_players)]
+        for _ in range(steps):
+            self.step_many([policy_fn], [emit])
+
+    def step_many(self, policy_fns: Sequence[PolicyFn], emits: Sequence[Callable[[SeatTransition], None]]) -> None:
+        """Advance every game one decision. Learner ``k`` acts through ``policy_fns[k]``."""
+        n = self.num_envs
+        games = self.vec.games
+        seats = self.vec.current_players()
+        masks = self.vec.legal_masks()
+        actions = np.zeros(n, dtype=np.int64)
+        groups: dict[tuple[int, int], list[int]] = {}
+        obs_cache: dict[int, Any] = {}
+        phis: dict[int, float] = {}
+
+        for i in range(n):
+            seat = int(seats[i])
+            ctrl = self.controllers[i][seat]
+            k = learner_index(ctrl)
+            if k is None:
+                g = games[i]
+                ctx = DecisionContext(seat, self.spec, ctrl.rng if hasattr(ctrl, "rng") else self.rng,
+                                      g if ctrl.caps.needs_game else None)
+                actions[i] = int(ctrl.act(g.observation(seat), masks[i], ctx))
+                continue
+            obs_cache[i] = games[i].observation(seat)
+            if self.use_potential:
+                phis[i] = float(games[i].potential(seat))
+            pend = self.pending[i][seat]
+            if pend is not None:
+                emits[k](SeatTransition(
+                    env=i, seat=seat, obs=pend["obs"], mask=pend["mask"], action=pend["action"],
+                    reward=0.0, done=False, next_obs=obs_cache[i], next_mask=masks[i],
+                    phi=pend["phi"], next_phi=phis.get(i, 0.0), meta=pend["meta"],
+                ))
+                self.pending[i][seat] = None
+            groups.setdefault((k, seat), []).append(i)
+
+        # Ask every learner before reading any answer, so learners in other processes overlap.
+        answers = []
+        for (k, seat), idxs in groups.items():
+            args = (seat, idxs, [obs_cache[i] for i in idxs], masks[idxs], self.ctx)
+            fn = policy_fns[k]
+            submit = getattr(fn, "submit", None)
+            answers.append((seat, idxs, fn, submit(*args) if submit else fn(*args), submit is not None))
+        for seat, idxs, fn, answer, deferred in answers:
+            acts, metas = fn.result(answer) if deferred else answer
+            for j, i in enumerate(idxs):
+                a = int(acts[j])
+                actions[i] = a
+                self.recent_actions[seat].append(a)
+                self.pending[i][seat] = {
+                    "obs": obs_cache[i], "mask": masks[i], "action": a, "phi": phis.get(i, 0.0),
+                    "meta": metas[j] if metas is not None else None,
+                }
+
+        if self.record_actions:
+            for i in range(n):
+                self.action_log[i].append((int(seats[i]), int(actions[i])))
+        res = self.vec.step(actions)
+        self.total_steps += n
+
+        for i in np.flatnonzero(res.done):
+            i = int(i)
+            ret = res.returns[i]
+            for seat in range(self.num_players):
+                pend = self.pending[i][seat]
+                if pend is None:
+                    continue
+                r = float(ret[seat])
+                self.recent_returns[seat].append(r)
+                if len(self.recent_returns[seat]) > 1000:
+                    del self.recent_returns[seat][:-1000]
+                emits[learner_index(self.controllers[i][seat])](SeatTransition(
+                    env=i, seat=seat, obs=pend["obs"], mask=pend["mask"], action=pend["action"],
+                    reward=r, done=True, phi=pend["phi"], next_phi=0.0, meta=pend["meta"],
+                    returns=ret,
+                ))
+            self.episodes += 1
+            if self.on_episode_end is not None:
+                self.on_episode_end(i, list(self.controllers[i]), np.array(ret, copy=True), res.lengths[i])
+            self._start_episode(i)
+
+    def mean_recent_return(self, seat: int, last: int = 100) -> Optional[float]:
+        r = self.recent_returns[seat][-last:]
+        return float(np.mean(r)) if r else None
