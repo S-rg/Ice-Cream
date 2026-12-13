@@ -2,36 +2,49 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
+from functools import partial
+
+from tabletop_games.kuhn_poker import KuhnPoker
+from tabletop_games.tictactoe import TicTacToe
 from tabletop_rl.agents import build_agent
-from tabletop_rl.arena import evaluate
+from tabletop_rl.arena import Arena, SnapshotPool, evaluate
 from tabletop_rl.core.registry import game_factory
-from tabletop_rl.experiments.pipeline import build_run
-from tabletop_rl.experiments.store import load_config
+from tabletop_rl.learners import A2C, MAPPO, PPO, AlphaZero
+from tabletop_rl.models import CNN, MLP, ActorCritic, Critic, ValueVector
+from tabletop_rl.players import Random
+
 TTT = game_factory("tictactoe")
 
 pytestmark = pytest.mark.slow
 
+POOL = SnapshotPool(anchors=[Random()], snapshot_every=10_000, max_snapshots=20)
+ARENAS = {
+    "ppo": Arena(TicTacToe, PPO(model=MLP(hidden=[128, 128]), lr=1e-3, num_envs=32, rollout_steps=32),
+                 seed=0, max_steps=300_000, opponents=POOL),
+    "a2c": Arena(TicTacToe, A2C(model=MLP(hidden=[128, 128])), seed=0, max_steps=600_000, opponents=POOL),
+}
 
-def _train(name):
-    cfg = load_config(name)
-    tr = build_run(cfg).trainer
-    while tr.total_steps < cfg["max_steps"]:
+
+def _train(arena):
+    tr = arena.build(device="cpu").trainer
+    while tr.total_steps < arena.max_steps:
         tr.train_step()
     return tr
 
 
-@pytest.mark.parametrize("config", ["tictactoe/ppo.yaml", "tictactoe/a2c.yaml"])
-def test_actor_critic_beats_random_at_tictactoe(config):
-    agent = _train(config).eval_agents()[0]
+@pytest.mark.parametrize("algo", sorted(ARENAS))
+def test_actor_critic_beats_random_at_tictactoe(algo):
+    agent = _train(ARENAS[algo]).eval_agents()[0]
     agent.temperature = 0
     assert evaluate(TTT, [agent, "random"], deals=300, seed=1).win_rate[0] > 0.9
 
 
 def test_alphazero_never_loses_to_minimax(tmp_path):
-    tr = _train("tictactoe/alphazero.yaml")
+    net = ActorCritic(encoder=CNN(channels=32, res_blocks=2), critic=Critic(heads=[ValueVector()]))
+    tr = _train(Arena(TicTacToe, AlphaZero(model=net, simulations=32, num_envs=32, temperature_moves=4),
+                      seed=0, max_steps=40_000))
     path = str(tmp_path / "az.pt")
     tr.save_checkpoint(path)
     az = build_agent({"name": "mcts", "simulations": 64, "net": f"ckpt:{path}"})
@@ -40,10 +53,11 @@ def test_alphazero_never_loses_to_minimax(tmp_path):
 
 
 def test_mappo_beats_random_at_three_player_kuhn():
-    cfg = load_config("kuhn_poker/mappo_3p.yaml")
-    mk = game_factory(cfg["game"])
-    agent = _train("kuhn_poker/mappo_3p.yaml").eval_agents()[0]
-    r = evaluate(mk, [agent, "random", "random"], deals=2000, seed=1)
+    game = partial(KuhnPoker, num_players=3)
+    arena = Arena(game, MAPPO(model=MLP(hidden=[64, 64]), num_envs=32, rollout_steps=16, lr=1e-3),
+                  seed=0, max_steps=200_000, opponents=POOL)
+    agent = _train(arena).eval_agents()[0]
+    r = evaluate(game, [agent, "random", "random"], deals=2000, seed=1)
     assert r.mean_return[0] > 0.05  # about 0.1 on every seed tried; 0.05 is ~2 standard errors below
 
 

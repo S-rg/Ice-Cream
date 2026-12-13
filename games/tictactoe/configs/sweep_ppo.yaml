@@ -1,7 +1,0 @@
-# Random search over PPO hyperparameters: tabletop-rl sweep tictactoe/sweep_ppo.yaml --trials 8
-base_config: ppo.yaml
-score_against: [random]
-search_space:
-  algo.lr: [3.0e-4, 1.0e-3, 3.0e-3]
-  algo.c_e: [0.0, 0.01, 0.03]
-  model.encoder.hidden: [[64, 64], [128, 128], [256]]

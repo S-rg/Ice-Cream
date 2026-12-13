@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Game environments for tabletop-rl, one folder per game"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["tabletop-rl", "numpy>=1.24.0", "pyyaml>=6.0.0"]
+dependencies = ["tabletop-rl", "numpy>=1.24.0"]
 
 # This folder is the package `tabletop_games`; each subfolder is one game.
 [tool.setuptools]
@@ -25,9 +25,6 @@ packages = [
     "tabletop_games.pettingzoo_env",
 ]
 
-[tool.setuptools.package-data]
-"*" = ["configs/*.yaml"]
-
 [project.optional-dependencies]
 openspiel = ["open_spiel>=1.4"]
 pettingzoo = ["pettingzoo>=1.24"]
@@ -43,10 +40,6 @@ piles = "tabletop_games.piles:Piles"
 remember = "tabletop_games.remember:Remember"
 # An adapter: "openspiel:<name>" builds OpenSpielGame("<name>", **kwargs) for any pyspiel game.
 openspiel = "tabletop_games.openspiel_env:OpenSpielGame"
-
-# Where tabletop-rl looks for configs named "<game>/<file>" (<game>/configs/<file> under this package).
-[project.entry-points."tabletop_rl.configs"]
-tabletop_games = "tabletop_games"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

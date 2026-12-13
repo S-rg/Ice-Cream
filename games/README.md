@@ -13,17 +13,25 @@ Game environments for [tabletop-rl](../tabletop_rl). Each folder is one game:
 | `openspiel_env/` | Any sequential OpenSpiel game: `game: openspiel:<name>` | any | adapter; needs `open_spiel` |
 | `pettingzoo_env/` | A turn-based PettingZoo AEC environment (`PettingZooGame(env_fn)`) | any | adapter; needs `pettingzoo` |
 
-Each game's `configs/` folder holds example training configs, named by game and file:
-`tabletop-rl train connect_four/ppo.yaml`, `tabletop-rl kaggle submit connect_four/kaggle_alphazero.yaml`.
+The games hold no training configs: experiments live outside this package, in runner scripts that import a game
+class and pass it to an arena (see `runners/` at the repository root and the tabletop-rl README).
 
 ```bash
 pip install -e tabletop_rl -e games        # from the repository root
 tabletop-rl games                          # lists them
-tabletop-rl train connect_four/ppo.yaml
+python runners/tictactoe_ppo.py
 ```
 
-Installing registers every game with tabletop-rl by name, so a config can say `game: connect_four` or
-`game: {id: kuhn_poker, num_players: 3}`; extra keys are passed to the game's constructor.
+```python
+from tabletop_games.connect_four import ConnectFour
+from tabletop_rl.arena import Arena
+from tabletop_rl.learners import PPO
+
+Arena(ConnectFour, PPO(lr=3e-4), max_steps=100_000).run("runs/c4")
+```
+
+Installing also registers every game with tabletop-rl by name, for the command line
+(`--game connect_four`, `--game '{"id": "kuhn_poker", "num_players": 3}'`; extra keys go to the game's constructor).
 
 ## Adding a game
 
@@ -31,8 +39,7 @@ Installing registers every game with tabletop-rl by name, so a config can say `g
    `__init__.py` that imports it.
 2. In `pyproject.toml`, add `"tabletop_games.my_game"` to `packages` and a line `my_game =
    "tabletop_games.my_game:MyGame"` under the entry points.
-3. Optionally add `my_game/configs/*.yaml`.
-4. Reinstall (`pip install -e games`) so the new entry point is registered. Then check the game with
+3. Reinstall (`pip install -e games`) so the new entry point is registered. Then check the game with
    `tabletop_rl.core.checks.check_game(MyGame)`, which plays random games and asserts the protocol holds.
 
 See the tabletop-rl README for the protocol and its optional capabilities (`clone`, `determinize`, chance nodes,
