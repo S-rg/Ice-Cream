@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = """
 name: tiny_ttt
 seed: 0
-game: tictactoe
+game: toy_games:TicTacToe
 max_steps: 30000
 model: {encoder: {type: mlp, hidden: [16]}}
 algo: {name: ppo, num_envs: 8, rollout_steps: 16, epochs: 1}
@@ -79,8 +79,8 @@ def test_run_moves_between_accounts_until_done(fake):
     assert all(s["resume"] for s in st["sessions"][1:])
     # The code went up once per account, not once per session.
     for user in ("alice", "bob"):
-        wheels = sorted(p.name.split("-")[0] for p in (sim / "datasets" / user / "tabletop-rl-wheel").glob("*.whl"))
-        assert wheels == ["tabletop_games", "tabletop_rl"]
+        wheels = {p.name.split("-")[0] for p in (sim / "datasets" / user / "tabletop-rl-wheel").glob("*.whl")}
+        assert "tabletop_rl" in wheels  # plus a wheel per installed game package, if any
 
 
 def test_submit_refuses_to_clobber_a_run(fake):

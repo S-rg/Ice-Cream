@@ -1,6 +1,6 @@
 # A population league on Leduc poker: three learners of different algorithms train against
 # each other, their past snapshots and an anchor, rated by Plackett-Luce as they go.
-#   tabletop-rl league league_leduc.yaml           then: tabletop-rl league-report runs/league_leduc
+#   tabletop-rl league leduc_poker/league.yaml          then: tabletop-rl league-report runs/league_leduc
 name: league_leduc
 seed: 0
 game: leduc_poker

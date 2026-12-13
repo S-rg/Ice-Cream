@@ -176,7 +176,7 @@ def handle_sweep(args: argparse.Namespace) -> None:
     raw = load_config(args.config)
     base = raw.get("base_config", raw)
     if isinstance(base, str):
-        base = load_config(os.path.join(os.path.dirname(args.config), base))
+        base = load_config(os.path.join(os.path.dirname(args.config), base))  # next to the sweep config
     space = raw.get("search_space", {})
     against = raw.get("score_against", ["random"])
     rng = random.Random(args.seed)
@@ -253,7 +253,7 @@ def handle_list(args: argparse.Namespace) -> None:
         from tabletop_rl.core.registry import registered_games
 
         names = registered_games()
-        extra = "  (also: openspiel:<name>, pkg.module:factory)"
+        extra = "  (also: <adapter>:<name> such as openspiel:<name>, and pkg.module:factory)"
     elif args.cmd == "algos":
         from tabletop_rl.algos.registry import TRAINER_REGISTRY, trainer_class
 
@@ -353,8 +353,10 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--device", default="auto")
     b.add_argument("--quick", action="store_true", help="Smaller budgets: under a minute")
     b.add_argument("--workers", type=int, default=0, help="AlphaZero self-play workers to try (default: CPUs - 1)")
+    b.add_argument("--game", default="connect_four", help="Board game for the CNN, PPO and AlphaZero timings")
+    b.add_argument("--small-game", default="kuhn_poker", help="Small hidden-information game for MAPPO/NFSP/Deep CFR")
     b.set_defaults(func=lambda a: __import__("tabletop_rl.experiments.bench", fromlist=["run"]).run(
-        a.device, a.quick, a.workers))
+        a.device, a.quick, a.workers, a.game, a.small_game))
 
     from . import kaggle
     kaggle.add_parser(sub)

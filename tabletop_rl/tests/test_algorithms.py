@@ -1,4 +1,4 @@
-"""Every algorithm trains, saves, reloads and plays; the CFR family converges on Kuhn poker."""
+"""Every algorithm trains, saves, reloads and plays; the CFR family converges on Kuhn poker (toy_games)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ CASES = {
 
 
 def _kuhn(n: int = 2):
-    return lambda: R.make("kuhn_poker", num_players=n)
+    return lambda: R.make("toy_games:KuhnPoker", num_players=n)
 
 
 def test_every_registered_algorithm_has_a_smoke_case():
@@ -75,10 +75,9 @@ def test_checkpoint_refuses_other_game(tmp_path):
         other.load_checkpoint(path)
 
 
-def test_exploitability_reference_values():
-    # OpenSpiel: uniform Kuhn exploitability 0.4583, uniform Leduc NashConv 4.7472
+def test_exploitability_reference_value():
+    # OpenSpiel: uniform Kuhn exploitability 0.4583
     assert exploitability(_kuhn(2), {}).exploitability == pytest.approx(0.458333, abs=1e-5)
-    assert exploitability(lambda: R.make("leduc_poker"), {}).nash_conv == pytest.approx(4.747222, abs=1e-5)
 
 
 @pytest.mark.parametrize("name", ["cfr_plus", "dcfr"])

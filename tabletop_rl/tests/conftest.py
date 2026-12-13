@@ -1,6 +1,6 @@
-import importlib.util
+import os
 
-import pytest
-
-if importlib.util.find_spec("tabletop_games") is None:
-    pytest.exit("The tests play the games in ../games: pip install -e games (from the repository root)", returncode=4)
+# The tests use the small games in toy_games.py ("toy_games:KuhnPoker"); subprocesses they start (the fake
+# Kaggle job) must be able to import it too.
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (HERE, os.environ.get("PYTHONPATH")) if p)

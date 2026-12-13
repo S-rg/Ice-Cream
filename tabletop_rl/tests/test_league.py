@@ -13,7 +13,7 @@ SMALL = {"encoder": {"type": "mlp", "hidden": [16]}}
 
 
 def _cfg(parallel=False, players=2):
-    return {"name": "lg", "seed": 0, "game": {"id": "kuhn_poker", "num_players": players},
+    return {"name": "lg", "seed": 0, "game": {"id": "toy_games:KuhnPoker", "num_players": players},
             "league": {"num_envs": 8, "steps_per_round": 8, "budget_per_learner": 10_000, "snapshot_every": 2,
                        "anchors": ["random"], "print_every": 0, "parallel": parallel, "report_every": 0},
             "learners": [{"id": "ppo", "algo": {"name": "ppo", "rollout_steps": 8}, "model": SMALL},

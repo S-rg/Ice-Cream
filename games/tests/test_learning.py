@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
 import pytest
 
@@ -12,24 +10,20 @@ from tabletop_rl.arena import evaluate
 from tabletop_rl.core.registry import game_factory
 from tabletop_rl.experiments.pipeline import build_run
 from tabletop_rl.experiments.store import load_config
-
-import tabletop_rl.experiments
-
-CONFIGS = os.path.join(os.path.dirname(tabletop_rl.experiments.__file__), "configs")
 TTT = game_factory("tictactoe")
 
 pytestmark = pytest.mark.slow
 
 
 def _train(name):
-    cfg = load_config(os.path.join(CONFIGS, name))
+    cfg = load_config(name)
     tr = build_run(cfg).trainer
     while tr.total_steps < cfg["max_steps"]:
         tr.train_step()
     return tr
 
 
-@pytest.mark.parametrize("config", ["ppo_tictactoe.yaml", "a2c_tictactoe.yaml"])
+@pytest.mark.parametrize("config", ["tictactoe/ppo.yaml", "tictactoe/a2c.yaml"])
 def test_actor_critic_beats_random_at_tictactoe(config):
     agent = _train(config).eval_agents()[0]
     agent.temperature = 0
@@ -37,7 +31,7 @@ def test_actor_critic_beats_random_at_tictactoe(config):
 
 
 def test_alphazero_never_loses_to_minimax(tmp_path):
-    tr = _train("alphazero_tictactoe.yaml")
+    tr = _train("tictactoe/alphazero.yaml")
     path = str(tmp_path / "az.pt")
     tr.save_checkpoint(path)
     az = build_agent({"name": "mcts", "simulations": 64, "net": f"ckpt:{path}"})
@@ -46,9 +40,9 @@ def test_alphazero_never_loses_to_minimax(tmp_path):
 
 
 def test_mappo_beats_random_at_three_player_kuhn():
-    cfg = load_config(os.path.join(CONFIGS, "mappo_kuhn3p.yaml"))
+    cfg = load_config("kuhn_poker/mappo_3p.yaml")
     mk = game_factory(cfg["game"])
-    agent = _train("mappo_kuhn3p.yaml").eval_agents()[0]
+    agent = _train("kuhn_poker/mappo_3p.yaml").eval_agents()[0]
     r = evaluate(mk, [agent, "random", "random"], deals=2000, seed=1)
     assert r.mean_return[0] > 0.05  # about 0.1 on every seed tried; 0.05 is ~2 standard errors below
 

@@ -1,4 +1,4 @@
-"""Swappable network parts, a game defined outside the library, minimax, per-seat checkpoints."""
+"""Swappable network parts, set observations and pointer heads, minimax, per-seat checkpoints, memory."""
 
 from __future__ import annotations
 
@@ -8,17 +8,18 @@ import os
 import numpy as np
 import pytest
 
-from tabletop_games.piles import Piles
+from toy_games import Piles, Remember
 from tabletop_rl.agents import build_agent
 from tabletop_rl.algos import build_trainer
 from tabletop_rl.arena import evaluate, exploitability
 from tabletop_rl.core.checks import check_game
 from tabletop_rl.core.registry import game_factory
 
-PILES3 = game_factory({"id": "piles", "num_players": 3})
+PILES3 = game_factory({"id": "toy_games:Piles", "num_players": 3})
+TTT = game_factory("toy_games:TicTacToe")
 
 
-def test_outside_game_conforms():
+def test_toy_game_conforms():
     check_game(PILES3)
     check_game(lambda: Piles(num_players=2))
 
@@ -48,7 +49,7 @@ def test_other_layouts(model):
 
 
 def test_cnn_with_memory_on_a_board():
-    tr = build_trainer({"name": "ppo", "num_envs": 4, "rollout_steps": 8}, game_factory("connect_four"), seed=0,
+    tr = build_trainer({"name": "ppo", "num_envs": 4, "rollout_steps": 8}, TTT, seed=0,
                        model={"encoder": {"type": "cnn", "res_blocks": 1, "channels": 8}, "memory": {"type": "lstm"}})
     assert np.isfinite(tr.train_step()["loss"])
 
@@ -68,18 +69,15 @@ def test_exploitability_refuses_chance_hidden_in_reset():
 
 
 def test_minimax_is_perfect_on_tictactoe():
-    ttt = game_factory("tictactoe")
-    r = evaluate(ttt, ["minimax", "minimax"], deals=4)
+    r = evaluate(TTT, ["minimax", "minimax"], deals=4)
     assert np.allclose(r.win_rate, 0.5)  # perfect play draws
-    r = evaluate(ttt, ["minimax", "random"], deals=20)
+    r = evaluate(TTT, ["minimax", "random"], deals=20)
     assert r.mean_return[0] > 0.7 and r.mean_return[1] < 0  # never loses to random
-    evaluate(game_factory("connect_four"), ["minimax:depth=2", "random"], deals=2)
+    evaluate(TTT, ["minimax:depth=2", "random"], deals=2)  # depth-limited alpha-beta
 
 
 @pytest.mark.parametrize("memory,solves", [("none", False), ("gru", True)])
 def test_recurrent_ppo_remembers(memory, solves):
-    from tabletop_games.remember import Remember
-
     tr = build_trainer({"name": "ppo", "num_envs": 16, "rollout_steps": 16, "lr": 1e-3}, Remember, seed=0,
                        model={"encoder": {"type": "mlp", "hidden": [32]}, "memory": {"type": memory}})
     while tr.total_steps < 40_000:

@@ -57,10 +57,9 @@ If you use these, please also cite OpenSpiel:
 
 OpenSpiel is also used **as a library** (the optional `open_spiel` package, Apache-2.0, not redistributed here):
 `src/tabletop_rl/algos/spiel_cfr.py` runs its `CFRSolver`, `CFRPlusSolver` and `DCFRSolver` on a game compiled to
-EFG, and `src/tabletop_rl/adapters/openspiel.py` wraps any `pyspiel` game as a tabletop-rl game.
+EFG.
 
-Not adapted from RLCard or OpenSpiel, though inspired by their feature lists: the game protocol (`core/`), the
-games in the repository's `games/` folder, the per-seat collector (`rollout/`), the opponent providers and the population league
+Not adapted from RLCard or OpenSpiel, though inspired by their feature lists: the game protocol (`core/`), the per-seat collector (`rollout/`), the opponent providers and the population league
 (`opponents/`), the ratings (`arena/ratings.py`; the rating model follows Weng & Lin's published algorithm, with no
 code taken from `openskill`), exact exploitability (`arena/exploitability.py`), PPO, A2C, MAPPO, MCTS and AlphaZero
 (`search/`, `algos/alphazero.py`), tabular Q-learning, imitation learning and the minimax agent.

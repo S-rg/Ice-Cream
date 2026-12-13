@@ -1,5 +1,5 @@
 # AlphaZero on Connect Four sized for a Kaggle GPU notebook (4 vCPUs, 1-2 x T4 or a P100).
-#   !tabletop-rl train kaggle/alphazero_connect4.yaml --out /kaggle/working/az_c4 --max-hours 11.5
+#   tabletop-rl kaggle submit connect_four/kaggle_alphazero.yaml    (or in a notebook: tabletop-rl train ...)
 # Three self-play worker processes run the tree search (Python, CPU bound) and evaluate leaves
 # on the GPU (both GPUs when there are two); the main process trains in fp16. Check the
 # throughput first with `tabletop-rl bench`, and raise num_envs while the GPU is not busy.

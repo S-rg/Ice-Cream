@@ -41,21 +41,21 @@ def _resolve(name: str) -> Callable[..., Game]:
     ep = _entry_points().get(name)
     if ep is not None:
         return register_game(name, ep.load())
-    if name.startswith("openspiel:"):
-        from tabletop_rl.adapters.openspiel import OpenSpielGame
-
-        spiel_name = name.split(":", 1)[1]
-        return lambda **kw: OpenSpielGame(spiel_name, **kw)
     if ":" in name:
-        mod, attr = name.split(":", 1)
-        return getattr(importlib.import_module(mod), attr)
+        prefix, rest = name.split(":", 1)
+        adapter = _entry_points().get(prefix)
+        if adapter is not None:  # "openspiel:kuhn_poker": the package registering "openspiel" builds it
+            cls = adapter.load()
+            return lambda **kw: cls(rest, **kw)
+        return getattr(importlib.import_module(prefix), rest)
     hint = "" if registered_games() else " (no games installed: pip install -e games, from the repository root)"
     raise KeyError(f"Unknown game {name!r}. Registered: {registered_games()}{hint}; "
-                   "or use 'package.module:factory' or 'openspiel:<game>'.")
+                   "or use 'package.module:factory' or '<adapter>:<game>' (e.g. 'openspiel:kuhn_poker').")
 
 
 def make(name: str, **kwargs: Any) -> Game:
-    """Build a game by registered name, ``"pkg.mod:factory"`` path or ``"openspiel:<name>"``."""
+    """Build a game by registered name, ``"pkg.mod:factory"`` path or ``"<adapter>:<name>"``, where an installed
+    package registers the adapter under that name (``openspiel:kuhn_poker``)."""
     return _resolve(name)(**kwargs)
 
 

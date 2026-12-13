@@ -1,3 +1,5 @@
+"""Every game follows the protocol and its rules; the adapters wrap OpenSpiel and PettingZoo."""
+
 import numpy as np
 import pytest
 
@@ -14,6 +16,8 @@ GAMES = [
     ("kuhn_poker", {}),
     ("kuhn_poker", {"num_players": 3}),
     ("leduc_poker", {}),
+    ("piles", {"num_players": 3}),
+    ("remember", {}),
 ]
 
 
@@ -107,7 +111,7 @@ def test_pettingzoo_adapter():
     pytest.importorskip("pettingzoo")
     from pettingzoo.classic import connect_four_v3, leduc_holdem_v4
 
-    from tabletop_rl.adapters.pettingzoo import PettingZooGame
+    from tabletop_games.pettingzoo_env import PettingZooGame
     from tabletop_rl.algos import build_trainer
     from tabletop_rl.arena import evaluate
 

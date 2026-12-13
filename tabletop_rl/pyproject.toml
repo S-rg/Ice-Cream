@@ -16,8 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-openspiel = ["open_spiel>=1.4"]
-pettingzoo = ["pettingzoo>=1.24"]
+openspiel = ["open_spiel>=1.4"]           # the OpenSpiel CFR solvers (spiel_cfr)
 kaggle = ["kaggle>=2.2", "six"]          # kaggle 2.2.5 imports six without requiring it
 dev = ["pytest>=7.0.0"]
 
@@ -28,7 +27,7 @@ tabletop-rl = "tabletop_rl.experiments.run:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-tabletop_rl = ["py.typed", "experiments/configs/*.yaml", "experiments/configs/kaggle/*.yaml"]
+tabletop_rl = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

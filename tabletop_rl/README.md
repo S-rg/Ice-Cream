@@ -5,20 +5,24 @@ information, with or without chance. You write one small `Game` class; every alg
 evaluation tool then works on it, and every part of a learner (encoder, memory, actor head, critic head, search,
 opponents) is chosen in config.
 
+The library holds the algorithms, search, leagues, evaluation and runners, and no games. Games come from game
+packages, such as `tabletop-games` (tic-tac-toe, Connect Four, Kuhn and Leduc poker, OpenSpiel and PettingZoo
+adapters, with example configs). The examples below use it.
+
 ```bash
-pip install ./tabletop_rl            # numpy, torch, pyyaml, tqdm
-pip install ./games                  # the game environments: tic-tac-toe, Connect Four, poker, ...
-pip install "./tabletop_rl[openspiel]"   # optional: OpenSpiel games and the OpenSpiel CFR solvers
+pip install ./tabletop_rl                # numpy, torch, pyyaml, tqdm
+pip install ./games                      # a game package (tabletop-games)
+pip install "./tabletop_rl[openspiel]"   # optional: the OpenSpiel CFR solvers
 ```
 
 ## Quick start
 
 ```bash
-tabletop-rl train src/tabletop_rl/experiments/configs/ppo_tictactoe.yaml --out runs/ttt
+tabletop-rl train tictactoe/ppo.yaml --out runs/ttt          # a config shipped by the game package
 tabletop-rl eval --agents ckpt:runs/ttt/final.pt minimax --deals 100
-tabletop-rl train src/tabletop_rl/experiments/configs/alphazero_tictactoe.yaml --out runs/az
+tabletop-rl train tictactoe/alphazero.yaml --out runs/az
 tabletop-rl eval --agents '{name: mcts, simulations: 64, net: "ckpt:runs/az/final.pt"}' random
-tabletop-rl train src/tabletop_rl/experiments/configs/cfr_kuhn.yaml --out runs/cfr
+tabletop-rl train kuhn_poker/cfr.yaml --out runs/cfr
 tabletop-rl exploitability --agents ckpt:runs/cfr/final.pt random
 ```
 
@@ -62,7 +66,7 @@ the repository. Then:
 
 ```bash
 tabletop-rl kaggle bench --quick                                  # GPU checks and throughput (bench.txt)
-tabletop-rl kaggle submit kaggle/alphazero_connect4.yaml          # start a run
+tabletop-rl kaggle submit connect_four/kaggle_alphazero.yaml         # start a run
 tabletop-rl kaggle status                                         # all runs
 tabletop-rl kaggle watch alphazero-connect4-kaggle                # keep it going until max_steps
 ```
@@ -73,7 +77,7 @@ tabletop-rl kaggle watch alphazero-connect4-kaggle                # keep it goin
   next session, on whichever account has time then. If no account has time, it sleeps until the earliest weekly
   refresh.
 - **What gets uploaded.** All uploads are private to the account.
-  - The code goes up as wheels (tabletop-rl and `games/`) in the dataset `<user>/tabletop-rl-wheel`, only when
+  - The code goes up as wheels (tabletop-rl and your game packages) in the dataset `<user>/tabletop-rl-wheel`, only when
     the code has changed.
   - Each session is a script kernel `<user>/tabletop-rl-<run>` with a T4 x2 GPU and Internet off.
   - When a run continues, the last session's run directory goes up as `<user>/tabletop-rl-run-<run>`. That is
@@ -82,18 +86,18 @@ tabletop-rl kaggle watch alphazero-connect4-kaggle                # keep it goin
   (`output/<run>/`, with its checkpoints, `metrics.csv` and log). `tabletop-rl kaggle fetch <run>` downloads them
   at any time.
 - Kernels have no Internet. The runner ships wheels of tabletop-rl and of every package installed from source
-  that provides games through the `tabletop_rl.games` entry points (such as `games/`). A game or agent in any
-  other module (`my_pkg.mod:MyGame`) is not uploaded, so add it to `games/` instead.
+  that provides games through the `tabletop_rl.games` entry points. A game or agent in any
+  other module (`my_pkg.mod:MyGame`) is not uploaded, so put it in a game package.
 
 ### In a notebook
 
 ```bash
-!pip install -q --no-deps /kaggle/input/<dataset>/*.whl     # tabletop_rl and tabletop_games wheels
+!pip install -q --no-deps /kaggle/input/<dataset>/*.whl     # tabletop_rl and game package wheels
 !tabletop-rl bench --quick
-!tabletop-rl train kaggle/alphazero_connect4.yaml --out /kaggle/working/az --max-hours 11.5
+!tabletop-rl train connect_four/kaggle_alphazero.yaml --out /kaggle/working/az --max-hours 11.5
 ```
 
-Bundled configs can be named without a path (`kaggle/ppo_connect4.yaml`). Write runs to `/kaggle/working` so they
+Configs shipped by a game package are named `<game>/<file>` (`connect_four/kaggle_ppo.yaml`). Write runs to `/kaggle/working` so they
 survive the session, and continue them with `--resume`. Use the `tabletop-rl` command rather than Python cells.
 AlphaZero's self-play workers are separate processes and cannot import classes defined in a notebook.
 
@@ -120,7 +124,7 @@ What makes it fast:
                self_play_ratio: 0.5, historical_ratio: 0.3, anchor_ratio: 0.2}
    ```
    It works with every algorithm that learns by playing. For several learners trained against each other and
-   rated as they go, use the **population league** (`tabletop-rl league configs/league_leduc.yaml`). Its learners
+   rated as they go, use the **population league** (`tabletop-rl league leduc_poker/league.yaml`). Its learners
    may be any mix of algorithms, the CFR family included. Learners can run in separate processes with `--parallel`,
    and `tabletop-rl league-report` turns a run into an HTML page.
 3. **AlphaZero-style.** `alphazero` trains an actor-critic on MCTS visit counts and game outcomes, with PUCT or
@@ -202,12 +206,19 @@ Some features need optional methods. Algorithms check for them when they are bui
 `tabletop_rl.core.checks.check_game(MyGame)` plays random games and asserts the protocol holds. Defining and
 checking a game does not import torch.
 
-Games live outside the library, in the repository's `games/` folder (package `tabletop_games`), one folder per
-game: `tictactoe`, `connect_four`, `kuhn_poker` (2 or more players), `leduc_poker`, `piles` and `remember`. A
-package makes its games available by name through the `tabletop_rl.games` entry point group (see
-`games/pyproject.toml`); `register_game` does the same at runtime. The examples, configs and tests use these
-games. `openspiel:<name>` wraps any sequential OpenSpiel game, and
-`tabletop_rl.adapters.pettingzoo` wraps a PettingZoo AEC environment.
+A game package makes its games available by name through two entry point groups in its `pyproject.toml`:
+
+```toml
+[project.entry-points."tabletop_rl.games"]
+connect_four = "my_games.connect_four:ConnectFour"   # game: connect_four
+openspiel = "my_games.openspiel:OpenSpielGame"       # an adapter: game: openspiel:kuhn_poker -> OpenSpielGame("kuhn_poker")
+
+[project.entry-points."tabletop_rl.configs"]
+my_games = "my_games"                                # configs named "connect_four/ppo.yaml" -> my_games/connect_four/configs/ppo.yaml
+```
+
+`register_game("name", factory)` does the same at runtime, and `game: my_pkg.module:Factory` needs no
+registration. The library's own tests use small private copies of a few games (`tests/toy_games.py`).
 
 ## Agents and evaluation
 
@@ -223,7 +234,6 @@ Agent specs are used everywhere an agent is accepted (`eval`, `tournament`, oppo
 
 ```
 core/         Game protocol, spaces, registry, conformance checks
-adapters/     OpenSpiel, PettingZoo
 nn/           encoders, memory, heads, ActorCritic, registry
 search/       MCTS (PUCT / UCT / Gumbel, chance, IS-MCTS / PIMC)
 rollout/      vectorised and per-seat collectors, reward shaping
@@ -231,7 +241,7 @@ opponents/    self-play / fixed / snapshot providers, population league, paralle
 algos/        trainers
 agents/       agents and agent specs
 arena/        evaluation, tournaments, ratings, exploitability
-experiments/  config pipeline, checkpoints, CLI, example configs
+experiments/  config pipeline, checkpoints, CLI, bench, Kaggle runner
 ```
 
 Tests: `pytest` (fast suite); `pytest -m slow` for the long learning checks.

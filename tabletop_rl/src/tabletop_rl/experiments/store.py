@@ -18,17 +18,30 @@ import yaml
 from tabletop_rl.agents.base import Agent
 
 
-BUNDLED_CONFIGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "configs")
+def config_roots() -> list[str]:
+    """Folders of packages that ship configs (entry point group ``tabletop_rl.configs``)."""
+    import importlib.util
+    from importlib.metadata import entry_points
+
+    roots = []
+    for ep in entry_points(group="tabletop_rl.configs"):
+        spec = importlib.util.find_spec(ep.value)
+        if spec is not None and spec.submodule_search_locations:
+            roots.append(list(spec.submodule_search_locations)[0])
+    return roots
 
 
 def resolve_config(path: str) -> str:
-    """``path`` if it exists, else the bundled config of that name (``kaggle/ppo_connect4.yaml``)."""
+    """``path`` if it exists, else a config shipped by a game package: ``connect_four/ppo.yaml`` is
+    ``<package>/connect_four/configs/ppo.yaml``."""
     if os.path.exists(path):
         return path
-    bundled = os.path.join(BUNDLED_CONFIGS, path)
-    if os.path.exists(bundled):
-        return bundled
-    raise FileNotFoundError(f"No config {path!r} here or among the bundled configs ({BUNDLED_CONFIGS})")
+    game, _, file = path.partition("/")
+    for root in config_roots():
+        for cand in (os.path.join(root, game, "configs", file), os.path.join(root, path)):
+            if file and os.path.exists(cand):
+                return cand
+    raise FileNotFoundError(f"No config {path!r} here or in an installed game package ({config_roots()})")
 
 
 def load_config(path: str) -> dict[str, Any]:

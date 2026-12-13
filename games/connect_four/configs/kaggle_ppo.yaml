@@ -1,5 +1,5 @@
 # PPO with a residual CNN on Connect Four, sized for a Kaggle GPU notebook.
-#   !tabletop-rl train kaggle/ppo_connect4.yaml --out /kaggle/working/ppo_c4 --max-hours 11.5
+#   tabletop-rl kaggle submit connect_four/kaggle_ppo.yaml          (or in a notebook: tabletop-rl train ...)
 # Large rollouts keep the GPU busy: 512 games x 32 steps = 16k decisions per update,
 # trained in fp16 minibatches of 2k. One network call per step covers both seats.
 name: ppo_connect4_kaggle

@@ -11,39 +11,15 @@ from tabletop_rl.experiments.pipeline import TrainOptions, build_run, run_experi
 from tabletop_rl.experiments.run import main
 from tabletop_rl.experiments.store import checkpoint_info, load_agent, load_config
 
-import tabletop_rl.experiments  # noqa: E402
-
-CONFIGS = os.path.join(os.path.dirname(tabletop_rl.experiments.__file__), "configs")  # the installed copy
+TTT, KUHN = "toy_games:TicTacToe", "toy_games:KuhnPoker"
 
 
 def _cfg(**over):
-    cfg = {"name": "t", "seed": 0, "game": "tictactoe", "max_steps": 2000,
+    cfg = {"name": "t", "seed": 0, "game": TTT, "max_steps": 2000,
            "model": {"encoder": {"type": "mlp", "hidden": [32]}},
            "algo": {"name": "ppo", "num_envs": 8, "rollout_steps": 16}}
     cfg.update(over)
     return cfg
-
-
-@pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(CONFIGS, "*.yaml"))
-                                         + glob.glob(os.path.join(CONFIGS, "kaggle", "*.yaml"))))
-def test_shipped_configs_build(path):
-    cfg = load_config(path)
-    if "learners" in cfg:
-        from tabletop_rl.opponents.population import PopulationLeague
-
-        league = PopulationLeague(cfg)
-        assert len(league.learners) == len(cfg["learners"])
-        return
-    if "search_space" in cfg:
-        base = cfg["base_config"]
-        cfg = load_config(os.path.join(CONFIGS, base)) if isinstance(base, str) else base
-    if cfg["algo"].get("name", "").startswith("spiel"):
-        pytest.importorskip("pyspiel")
-    setup = build_run(cfg)
-    try:
-        assert setup.trainer.num_players == setup.make_game().spec.num_players
-    finally:
-        setup.trainer.close()  # self-play worker processes
 
 
 def test_train_resume_reaches_the_same_total(tmp_path):
@@ -81,38 +57,44 @@ def test_fixed_opponents_and_warm_start(tmp_path):
 
 def test_store_selects_policies(tmp_path):
     path = str(tmp_path / "seats.pt")
-    cfg = _cfg(game={"id": "kuhn_poker", "num_players": 3},
+    cfg = _cfg(game={"id": KUHN, "num_players": 3},
                algo={"name": "ppo", "shared_policy": False, "num_envs": 4, "rollout_steps": 8})
     build_run(cfg).trainer.save_checkpoint(path)
     info = checkpoint_info(path)
     assert info.policy_names == ["seat0", "seat1", "seat2"]
-    assert info.manifest["game_config"] == {"id": "kuhn_poker", "num_players": 3}
+    assert info.manifest["game_config"] == {"id": KUHN, "num_players": 3}
     from tabletop_rl.agents.base import SeatAgent
     from tabletop_rl.arena import evaluate
     from tabletop_rl.core.registry import game_factory
 
     whole = load_agent(path)  # one policy per seat: plays the one for the seat it sits in
     assert isinstance(whole, SeatAgent) and len(whole.agents) == 3
-    evaluate(game_factory({"id": "kuhn_poker", "num_players": 3}), [whole, "random", "random"], deals=3)
+    evaluate(game_factory({"id": KUHN, "num_players": 3}), [whole, "random", "random"], deals=3)
     assert load_agent(path + "#seat2").name.endswith("#seat2")
 
 
 def test_cli_end_to_end(tmp_path, capsys):
     out = str(tmp_path / "cfr")
-    main(["train", os.path.join(CONFIGS, "cfr_kuhn.yaml"), "--out", out, "--steps", "5000", "--progress", "none"])
+    cfg = tmp_path / "cfr.yaml"
+    cfg.write_text(f"name: cfr\ngame: {KUHN}\nmax_steps: 5000\nalgo: cfr_plus\n")
+    main(["train", str(cfg), "--out", out, "--progress", "none"])
     ckpt = os.path.join(out, "final.pt")
     main(["inspect", ckpt])
     main(["exploitability", "--agents", f"ckpt:{ckpt}", "random"])
     main(["eval", "--agents", f"ckpt:{ckpt}", "random", "--deals", "10"])  # game taken from the checkpoint
-    main(["tournament", "--game", "{id: kuhn_poker, num_players: 3}", "--agents", "random", "first_legal",
+    main(["tournament", "--game", f"{{id: {KUHN}, num_players: 3}}", "--agents", "random", "first_legal",
           "mcts:simulations=4", "--deals", "2"])
     main(["algos"])
     text = capsys.readouterr().out
     assert "cfr_plus" in text and "nash_conv" in text and "ordinal" in text
 
 
-def test_bundled_config_by_name():
-    assert load_config("kaggle/ppo_connect4.yaml")["name"] == "ppo_connect4_kaggle"
+def test_config_by_path_or_missing(tmp_path):
+    p = tmp_path / "c.yaml"
+    p.write_text("name: x\n")
+    assert load_config(str(p)) == {"name": "x"}
+    with pytest.raises(FileNotFoundError):
+        load_config("no_game/no_config.yaml")
 
 
 def test_alphazero_self_play_workers():
@@ -120,7 +102,7 @@ def test_alphazero_self_play_workers():
     from tabletop_rl.core.registry import game_factory
 
     tr = build_trainer({"name": "alphazero", "num_envs": 4, "rollout_steps": 4, "simulations": 4, "min_replay": 16,
-                        "batch_size": 16, "num_workers": 2}, game_factory("tictactoe"), seed=0, device="cpu",
+                        "batch_size": 16, "num_workers": 2}, game_factory(TTT), seed=0, device="cpu",
                        model={"encoder": {"type": "mlp", "hidden": [16]}})
     try:
         for _ in range(4):

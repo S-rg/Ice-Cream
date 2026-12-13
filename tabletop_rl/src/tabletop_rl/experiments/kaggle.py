@@ -13,7 +13,7 @@ each named after the Kaggle username and holding that account's ``access_token``
 Create New Token) or legacy ``kaggle.json``. ``tabletop-rl kaggle add-account USER`` creates one. Every
 ``kaggle`` CLI call runs with one account's credentials, so the accounts never mix.
 
-Each session uploads wheels of tabletop-rl and the installed game packages (``games/``) as a private
+Each session uploads wheels of tabletop-rl and the game packages installed from source as a private
 dataset ``USER/tabletop-rl-wheel`` (only when the code changed) and
 pushes a private script kernel ``USER/tabletop-rl-RUN`` with a GPU and no Internet. Continuing a run uploads the
 previous session's run directory as the private dataset ``USER/tabletop-rl-run-RUN``, so a run can move between
@@ -197,7 +197,7 @@ def slug(name: str) -> str:
 
 def code_projects() -> list[Path]:
     """Source folders to ship: tabletop-rl, and every installed package providing games by entry point
-    (``games/`` in this repository), each found as the nearest folder above its code with a pyproject.toml."""
+    (such as tabletop-games), each found as the nearest folder above its code with a pyproject.toml."""
     import importlib.util
 
     from ..core.registry import _entry_points
