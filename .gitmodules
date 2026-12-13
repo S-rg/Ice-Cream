@@ -1,0 +1,3 @@
+[submodule "tabletop_rl"]
+	path = tabletop_rl
+	url = git@github.com:S-rg/tabletop-rl.git
