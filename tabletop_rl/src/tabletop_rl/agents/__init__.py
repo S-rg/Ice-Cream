@@ -10,8 +10,9 @@ from tabletop_rl.agents.simple import (
     RemoteAgent,
     TablePolicyAgent,
 )
+from tabletop_rl.agents.minimax import MinimaxAgent
 from tabletop_rl.agents.search import MCTSAgent
 
 __all__ = ["Agent", "AgentCaps", "BatchedAgent", "DecisionContext", "AGENT_REGISTRY", "build_agent",
-           "register_agent", "RandomAgent", "FirstLegalAgent", "NeuralAgent", "TablePolicyAgent", "LLMAgent",
+           "register_agent", "RandomAgent", "MinimaxAgent", "FirstLegalAgent", "NeuralAgent", "TablePolicyAgent", "LLMAgent",
            "RemoteAgent", "MCTSAgent"]

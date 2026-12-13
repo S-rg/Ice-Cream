@@ -81,6 +81,7 @@ class PPOTrainer(GameLearner):
         target_kl: Optional[float] = 0.02,
         max_grad_norm: float = 0.5,
         privileged_critic: Optional[bool] = None,
+        normalize_advantage: Optional[bool] = None,
         **kw: Any,
     ) -> None:
         super().__init__(make_game, shared_policy=shared_policy, num_envs=num_envs, rollout_steps=rollout_steps, **kw)
@@ -95,6 +96,9 @@ class PPOTrainer(GameLearner):
         self.num_minibatches = 1 if a2c else int(num_minibatches)
         self.target_kl = None if a2c else target_kl
         self.max_grad_norm = float(max_grad_norm)
+        # Per-batch advantage normalisation suits PPO's large batches; A2C's small
+        # ones make it noisy, so A2C leaves advantages as they are by default.
+        self.normalize_advantage = (not a2c) if normalize_advantage is None else bool(normalize_advantage)
         self.optimizer_type, self.weight_decay = optimizer_type, float(weight_decay)
 
         caps = capabilities_of(make_game())
@@ -201,7 +205,7 @@ class PPOTrainer(GameLearner):
         adv, ret = buf.compute_gae()
         dev = self.device
         adv_t = torch.as_tensor(adv, device=dev)
-        if len(adv_t) > 1:
+        if self.normalize_advantage and len(adv_t) > 1:
             adv_t = (adv_t - adv_t.mean()) / (adv_t.std() + 1e-8)
         ret_t = torch.as_tensor(ret, device=dev)
         acts = torch.as_tensor([t.action for t in trs], dtype=torch.long, device=dev)

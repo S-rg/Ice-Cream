@@ -22,7 +22,19 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence, Union
 
 import numpy as np
-import torch
+
+
+class _LazyTorch:
+    """torch, imported on first use: defining or checking a game does not need it."""
+
+    def __getattr__(self, name: str) -> Any:
+        import torch as _torch
+
+        globals()["torch"] = _torch
+        return getattr(_torch, name)
+
+
+torch: Any = _LazyTorch()
 
 
 class Space:
@@ -161,7 +173,7 @@ def flatten_one(space: Space, obs: Any) -> np.ndarray:
     return t[0].numpy()
 
 
-ObsBatch = Union[torch.Tensor, dict]
+ObsBatch = Any  # a torch.Tensor or a dict of them
 
 
 def collate(space: Space, items: Sequence[Any], device: Union[str, torch.device] = "cpu") -> ObsBatch:

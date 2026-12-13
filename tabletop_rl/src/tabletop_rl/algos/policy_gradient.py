@@ -125,6 +125,8 @@ def pg_policy_loss(
 class PolicyGradientTrainer(SeatLearner):
     """QPG / RPG / RMPG / NeuRD with a Q-critic, one learner per seat by default."""
 
+    uses_live_games = False
+
     loss_name = "qpg"
     eval_temperature = 1.0
     default_model = {"critic": None}

@@ -73,9 +73,12 @@ class EvalResult:
         return "\n".join(rows)
 
 
-def evaluate(make_game: Callable[[], Game], agents: Sequence[Agent], deals: int = 50, seed: int = 0,
+def evaluate(make_game: Callable[[], Game], agents: Sequence[Agent | str | dict], deals: int = 50, seed: int = 0,
              rotate: bool = True) -> EvalResult:
     """Every deal is replayed once per seat rotation, so each agent sits in every seat on every deal."""
+    from tabletop_rl.agents.registry import build_agent
+
+    agents = [build_agent(a) if isinstance(a, (str, dict)) else a for a in agents]  # specs allowed
     game = make_game()
     n = game.spec.num_players
     if len(agents) != n:

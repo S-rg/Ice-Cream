@@ -105,6 +105,15 @@ def load_agent(path: str, temperature: Optional[float] = None, device: str = "cp
     file, sel = parse_ckpt_spec(path)
     sel = policy if policy is not None else (sel if sel is not None else seat)
     ckpt = read_checkpoint(file, device)
+    pols = ckpt["policies"]
+    if sel is None and len(pols) > 1 and all(p["name"] == f"seat{i}" for i, p in enumerate(pols)):
+        # One policy per seat: play whichever one belongs to the seat it sits in.
+        from tabletop_rl.agents.base import SeatAgent
+
+        agent = SeatAgent([agent_from_policy(p, temperature=temperature, device=device) for p in pols],
+                          name=os.path.basename(file))
+        agent.spec_hash = ckpt["manifest"].get("spec_hash")
+        return agent
     entry = select_policy(ckpt["policies"], sel, file)
     agent = agent_from_policy(entry, temperature=temperature, device=device)
     agent.name = os.path.basename(file) + ("" if len(ckpt["policies"]) == 1 else f"#{entry['name']}")

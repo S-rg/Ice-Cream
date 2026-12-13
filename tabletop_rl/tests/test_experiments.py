@@ -11,7 +11,9 @@ from tabletop_rl.experiments.pipeline import TrainOptions, build_run, run_experi
 from tabletop_rl.experiments.run import main
 from tabletop_rl.experiments.store import checkpoint_info, load_agent, load_config
 
-CONFIGS = os.path.join(os.path.dirname(__file__), "..", "src", "tabletop_rl", "experiments", "configs")
+import tabletop_rl.experiments  # noqa: E402
+
+CONFIGS = os.path.join(os.path.dirname(tabletop_rl.experiments.__file__), "configs")  # the installed copy
 
 
 def _cfg(**over):
@@ -25,8 +27,15 @@ def _cfg(**over):
 @pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(CONFIGS, "*.yaml"))))
 def test_shipped_configs_build(path):
     cfg = load_config(path)
-    if "search_space" in cfg or "learners" in cfg:
-        pytest.skip("sweep / league config")
+    if "learners" in cfg:
+        from tabletop_rl.opponents.population import PopulationLeague
+
+        league = PopulationLeague(cfg)
+        assert len(league.learners) == len(cfg["learners"])
+        return
+    if "search_space" in cfg:
+        base = cfg["base_config"]
+        cfg = load_config(os.path.join(CONFIGS, base)) if isinstance(base, str) else base
     if cfg["algo"].get("name", "").startswith("spiel"):
         pytest.importorskip("pyspiel")
     setup = build_run(cfg)
@@ -74,8 +83,13 @@ def test_store_selects_policies(tmp_path):
     info = checkpoint_info(path)
     assert info.policy_names == ["seat0", "seat1", "seat2"]
     assert info.manifest["game_config"] == {"id": "kuhn_poker", "num_players": 3}
-    with pytest.raises(ValueError, match="pick one"):
-        load_agent(path)
+    from tabletop_rl.agents.base import SeatAgent
+    from tabletop_rl.arena import evaluate
+    from tabletop_rl.core.registry import game_factory
+
+    whole = load_agent(path)  # one policy per seat: plays the one for the seat it sits in
+    assert isinstance(whole, SeatAgent) and len(whole.agents) == 3
+    evaluate(game_factory({"id": "kuhn_poker", "num_players": 3}), [whole, "random", "random"], deals=3)
     assert load_agent(path + "#seat2").name.endswith("#seat2")
 
 

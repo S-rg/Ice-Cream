@@ -64,6 +64,8 @@ BEST_RESPONSE, AVERAGE_POLICY = 1, 0
 class NFSPTrainer(SeatLearner):
     """NFSP: one learner per seat (RLCard default) or one shared."""
 
+    uses_live_games = False
+
     algo_name = "nfsp"
     eval_temperature = 1.0
     default_model = {"critic": None}

@@ -1,20 +1,23 @@
-# A population league on Leduc poker: three different learners trained against each other and anchors.
+# A population league on Leduc poker: three learners of different algorithms train against
+# each other, their past snapshots and an anchor, rated by Plackett-Luce as they go.
+#   tabletop-rl league league_leduc.yaml           then: tabletop-rl league-report runs/league_leduc
 name: league_leduc
 seed: 0
 game: leduc_poker
 league:
-  rounds: 200
-  budget_per_learner: 20_000     # engine steps per learner per round
-  games_per_round: 200
-  anchors: [random]
-  snapshot_every: 20
-  max_snapshots: 6
+  budget_per_learner: 300_000    # decisions per learner (engine steps for tree learners)
+  num_envs: 32
+  steps_per_round: 32
+  anchors: [random]              # the first anchor's rating is pinned at 25
+  snapshot_every: 20             # rounds
+  max_snapshots_per_learner: 4
+  print_every: 20
 learners:
   - id: ppo
-    algo: {name: ppo, lr: 1.0e-3, num_envs: 16}
+    algo: {name: ppo, lr: 1.0e-3, rollout_steps: 32}
     model: {encoder: {type: mlp, hidden: [64, 64]}}
   - id: nfsp
-    algo: {name: nfsp, num_envs: 16}
+    algo: {name: nfsp}
     model: {encoder: {type: mlp, hidden: [64]}}
   - id: mccfr
     algo: {name: os_mccfr}

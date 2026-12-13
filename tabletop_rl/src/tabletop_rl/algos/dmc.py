@@ -51,6 +51,8 @@ from tabletop_rl.core.spaces import collate
 class DMCTrainer(SeatLearner):
     """Deep Monte-Carlo with one Q-network per seat (RLCard default)."""
 
+    uses_live_games = False
+
     algo_name = "dmc"
     eval_temperature = 0.0
     default_model = {"name": "dmc_mlp"}

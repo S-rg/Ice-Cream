@@ -153,6 +153,8 @@ DQN_DEFAULTS = dict(lr=5e-5, replay_memory_size=20000, replay_memory_init_size=1
 class DQNTrainer(SeatLearner):
     """Double DQN: one Q-network per seat (RLCard default) or one shared."""
 
+    uses_live_games = False
+
     algo_name = "dqn"
     eval_temperature = 0.0
 

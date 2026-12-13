@@ -22,11 +22,11 @@ changed.
 
 | file in this library | adapted from (RLCard) | license | copyright holders |
 |---|---|---|---|
-| `src/icecream_rl/algos/dqn.py` | `rlcard/agents/dqn_agent.py` (itself derived from Denny Britz's [reinforcement-learning](https://github.com/dennybritz/reinforcement-learning/blob/master/DQN/dqn.py)) | MIT | Matthew Judell (2019); DATA Lab at Texas A&M University (2019); Denny Britz (2016) |
-| `src/icecream_rl/algos/nfsp.py` | `rlcard/agents/nfsp_agent.py` | Apache-2.0 | Matthew Judell (2019); DATA Lab at Texas A&M University (2019); DeepMind Technologies Ltd. (2019) |
-| `src/icecream_rl/algos/cfr.py` | `rlcard/agents/cfr_agent.py` | MIT (repository license) | DATA Lab at Texas A&M University (2019) |
-| `src/icecream_rl/algos/dmc.py` | `rlcard/agents/dmc_agent/trainer.py`, `utils.py`, `model.py` | Apache-2.0 | RLCard Team of Texas A&M University (2021); DouZero Team of Kwai (2021) |
-| `src/icecream_rl/models/zoo/dmc_mlp.py` | `rlcard/agents/dmc_agent/model.py` (`DMCNet`) | Apache-2.0 | RLCard Team of Texas A&M University (2021); DouZero Team of Kwai (2021) |
+| `src/tabletop_rl/algos/dqn.py` | `rlcard/agents/dqn_agent.py` (itself derived from Denny Britz's [reinforcement-learning](https://github.com/dennybritz/reinforcement-learning/blob/master/DQN/dqn.py)) | MIT | Matthew Judell (2019); DATA Lab at Texas A&M University (2019); Denny Britz (2016) |
+| `src/tabletop_rl/algos/nfsp.py` | `rlcard/agents/nfsp_agent.py` | Apache-2.0 | Matthew Judell (2019); DATA Lab at Texas A&M University (2019); DeepMind Technologies Ltd. (2019) |
+| `src/tabletop_rl/algos/cfr.py` | `rlcard/agents/cfr_agent.py` | MIT (repository license) | DATA Lab at Texas A&M University (2019) |
+| `src/tabletop_rl/algos/dmc.py` | `rlcard/agents/dmc_agent/trainer.py`, `utils.py`, `model.py` | Apache-2.0 | RLCard Team of Texas A&M University (2021); DouZero Team of Kwai (2021) |
+| `src/tabletop_rl/nn/zoo/dmc_mlp.py` | `rlcard/agents/dmc_agent/model.py` (`DMCNet`) | Apache-2.0 | RLCard Team of Texas A&M University (2021); DouZero Team of Kwai (2021) |
 
 ### Adapted from OpenSpiel
 
@@ -36,11 +36,11 @@ copyright line and license notice in its header and lists what was changed.
 
 | file in this library | adapted from (OpenSpiel) | license | copyright holders |
 |---|---|---|---|
-| `src/icecream_rl/algos/policy_gradient.py` | `open_spiel/python/pytorch/policy_gradient.py`, `open_spiel/python/pytorch/losses/rl_losses.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
-| `src/icecream_rl/algos/boltzmann_dqn.py` | `open_spiel/python/pytorch/boltzmann_dqn.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
-| `src/icecream_rl/algos/mccfr.py` | `open_spiel/python/algorithms/mccfr.py`, `outcome_sampling_mccfr.py`, `external_sampling_mccfr.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
-| `src/icecream_rl/algos/deep_cfr.py` | `open_spiel/python/pytorch/deep_cfr.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
-| `src/icecream_rl/algos/escher.py` | `open_spiel/python/pytorch/escher.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
+| `src/tabletop_rl/algos/policy_gradient.py` | `open_spiel/python/pytorch/policy_gradient.py`, `open_spiel/python/pytorch/losses/rl_losses.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
+| `src/tabletop_rl/algos/boltzmann_dqn.py` | `open_spiel/python/pytorch/boltzmann_dqn.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
+| `src/tabletop_rl/algos/mccfr.py` | `open_spiel/python/algorithms/mccfr.py`, `outcome_sampling_mccfr.py`, `external_sampling_mccfr.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
+| `src/tabletop_rl/algos/deep_cfr.py` | `open_spiel/python/pytorch/deep_cfr.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
+| `src/tabletop_rl/algos/escher.py` | `open_spiel/python/pytorch/escher.py` | Apache-2.0 | DeepMind Technologies Limited (2019) |
 
 If you use these, please also cite OpenSpiel:
 
@@ -56,15 +56,14 @@ If you use these, please also cite OpenSpiel:
 ```
 
 OpenSpiel is also used **as a library** (the optional `open_spiel` package, Apache-2.0, not redistributed here):
-`src/icecream_rl/algos/spiel_cfr.py` runs its `CFRSolver`, `CFRPlusSolver` and `DCFRSolver`;
-`src/icecream_rl/arena/exploitability.py` uses its best response and NashConv; and the game package's
-`icecream/adapters/openspiel.py` implements its game API.
+`src/tabletop_rl/algos/spiel_cfr.py` runs its `CFRSolver`, `CFRPlusSolver` and `DCFRSolver` on a game compiled to
+EFG, and `src/tabletop_rl/adapters/openspiel.py` wraps any `pyspiel` game as a tabletop-rl game.
 
-Not adapted from RLCard or OpenSpiel, though inspired by their feature lists: the per-seat collector
-(`rollout/multiseat.py`), the snapshot league (`league/selfplay.py`), the population league and its ratings
-(`league/population.py`, `league/ratings.py`; the rating model follows Weng & Lin's published algorithm, with no
-code taken from `openskill`), A2C, tabular Q-learning, imitation learning and the visualizer integration
-(`play.py`).
+Not adapted from RLCard or OpenSpiel, though inspired by their feature lists: the game protocol (`core/`), the
+reference games (`games/`), the per-seat collector (`rollout/`), the opponent providers and the population league
+(`opponents/`), the ratings (`arena/ratings.py`; the rating model follows Weng & Lin's published algorithm, with no
+code taken from `openskill`), exact exploitability (`arena/exploitability.py`), PPO, A2C, MAPPO, MCTS and AlphaZero
+(`search/`, `algos/alphazero.py`), tabular Q-learning, imitation learning and the minimax agent.
 
 ## License texts
 
@@ -98,3 +97,9 @@ code taken from `openskill`), A2C, tabular Q-learning, imitation learning and th
 - **Boltzmann DQN:** as cited by OpenSpiel's implementation, arXiv:2102.01585.
 - **Plackett–Luce ratings:** Weng & Lin, "A Bayesian Approximation Method for Online Ranking", JMLR 2011.
 - **A2C:** Mnih et al., "Asynchronous Methods for Deep Reinforcement Learning", ICML 2016.
+- **PPO:** Schulman et al., "Proximal Policy Optimization Algorithms", arXiv:1707.06347, 2017.
+- **MAPPO:** Yu et al., "The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games", NeurIPS 2022.
+- **AlphaZero:** Silver et al., "A general reinforcement learning algorithm that masters chess, shogi, and Go through
+  self-play", *Science* 2018.
+- **Gumbel MuZero / AlphaZero:** Danihelka et al., "Policy improvement by planning with Gumbel", ICLR 2022.
+- **IS-MCTS:** Cowling, Powley & Whitehouse, "Information Set Monte Carlo Tree Search", IEEE TCIAIG 2012.

@@ -237,6 +237,8 @@ class GameLearner(Trainer):
     learner per seat (``learner_of(seat) == seat``), each with its own network.
     """
 
+    uses_live_games: bool = True  # policy_fn reads ctx.game(env) (search, infostate keys, privileged critic)
+
     def __init__(self, make_game: Callable[[], Game], shared_policy: bool = True, num_envs: int = 16,
                  rollout_steps: int = 32, opponents: Optional[OpponentProvider] = None,
                  reward_scale: float = 1.0, shaping_weight: float = 0.0, **kw: Any) -> None:

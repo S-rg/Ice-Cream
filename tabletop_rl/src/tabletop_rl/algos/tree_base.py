@@ -144,6 +144,40 @@ class TreeLearner(Trainer):
     def metrics(self) -> dict[str, float]:
         return {"iteration": float(self.iteration), "steps": float(self.total_steps)}
 
+    # ------------------------------------------------- playing at league tables
+    # Tree learners sit at league tables and play their current average policy,
+    # but learn nothing from those games (``plays_to_learn = False``).
+
+    uses_live_games = True  # policy_fn reads infostate keys from ctx.game(env)
+
+    def bind_envs(self, num_envs: int) -> None:
+        pass
+
+    def on_episode_start(self, env: int, learner_seats: list[int]) -> None:
+        pass
+
+    def begin_collect(self) -> None:
+        self._table_cache = None  # the policy may have moved since the last round
+
+    def emit(self, t: Any) -> None:
+        pass
+
+    def end_collect(self) -> dict[str, float]:
+        return self.metrics()
+
+    def policy_fn(self, seat: int, idxs: list[int], obs: list[Any], masks: np.ndarray, ctx: Any):
+        table = getattr(self, "_table_cache", None)
+        if table is None:
+            table = self._table_cache = self.average_policy()
+        acts = np.zeros(len(idxs), dtype=np.int64)
+        for j, i in enumerate(idxs):
+            legal = np.flatnonzero(masks[j])
+            p = table.get(ctx.game(i).infostate_key(seat))
+            p = p[legal] if p is not None else np.ones(len(legal))
+            p = p / p.sum() if p.sum() > 0 else np.full(len(legal), 1.0 / len(legal))
+            acts[j] = legal[int(self.rng.choice(len(legal), p=p))]
+        return acts, None
+
     # ------------------------------------------------------------ policies
 
     def average_policy(self) -> dict[str, np.ndarray]:
@@ -262,6 +296,25 @@ class NeuralTreeLearner(TreeLearner):
         with torch.no_grad():
             allm = torch.ones((len(obs), self.num_actions), dtype=torch.bool, device=self.device)
             return q_values(net, self.obs_batch(obs), allm, masked=False).cpu().numpy()
+
+    uses_live_games = False
+
+    def policy_fn(self, seat: int, idxs: list[int], obs: list[Any], masks: np.ndarray, ctx: Any):
+        import torch
+
+        was = self.model.training
+        self.model.eval()
+        with torch.no_grad():
+            m = torch.as_tensor(np.asarray(masks), dtype=torch.bool, device=self.device)
+            probs = torch.softmax(self.model(self.obs_batch(obs), None, m).logits, -1).cpu().numpy()
+        self.model.train(was)
+        acts = np.zeros(len(idxs), dtype=np.int64)
+        for j in range(len(idxs)):
+            legal = np.flatnonzero(masks[j])
+            p = probs[j][legal]
+            p = p / p.sum() if p.sum() > 0 else np.full(len(legal), 1.0 / len(legal))
+            acts[j] = legal[int(self.rng.choice(len(legal), p=p))]
+        return acts, None
 
     def policies(self) -> list[dict[str, Any]]:
         from tabletop_rl.algos.base import neural_policy

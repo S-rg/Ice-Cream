@@ -98,3 +98,20 @@ def test_openspiel_adapter():
     pytest.importorskip("pyspiel")
     check_game(lambda: make("openspiel:kuhn_poker"), episodes=10)
     check_game(lambda: make("openspiel:tic_tac_toe"), episodes=5)
+
+
+def test_pettingzoo_adapter():
+    pytest.importorskip("pettingzoo")
+    from pettingzoo.classic import connect_four_v3, leduc_holdem_v4
+
+    from tabletop_rl.adapters.pettingzoo import PettingZooGame
+    from tabletop_rl.algos import build_trainer
+    from tabletop_rl.arena import evaluate
+
+    c4 = lambda: PettingZooGame(connect_four_v3.env)  # noqa: E731
+    assert c4().spec.obs_space.shape == (2, 6, 7)  # channels-first for the cnn encoder
+    for mk in (c4, lambda: PettingZooGame(leduc_holdem_v4.env)):
+        check_game(mk, episodes=5)
+        tr = build_trainer({"name": "ppo", "num_envs": 4, "rollout_steps": 8}, mk, seed=0)
+        tr.train_step()
+        evaluate(mk, [tr.eval_agents()[0], "random"], deals=2)

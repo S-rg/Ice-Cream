@@ -75,8 +75,9 @@ class PointerHead(ActorHead):
     needs_entities = True
 
     def __init__(self, ctx_dim: int, entity_dim: int, spec: ModelSpec, hidden: int = 128,
-                 activation: str = "relu") -> None:
+                 activation: str = "relu", key: Optional[str] = None) -> None:
         super().__init__()
+        self.key = key  # which Entities field of a Dict observation holds the action map
         if not entity_dim:
             raise ValueError("pointer head needs an encoder that produces entity embeddings (deepsets, set_transformer, gnn)")
         kinds = _pointer_kinds(spec.obs_space)

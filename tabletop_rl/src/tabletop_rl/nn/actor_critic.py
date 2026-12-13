@@ -80,10 +80,19 @@ class ActorCritic(PolicyNet):
         super().__init__()
         self.spec = spec
         actor = dict(actor or {})
-        self.actor_torso = _Torso(spec, actor.get("encoder", encoder), actor.get("memory", memory))
+        enc_cfg = actor.get("encoder", encoder)
+        head_key = dict(actor.get("head") or {}).get("key")
+        if head_key and isinstance(enc_cfg, Mapping) and str(enc_cfg.get("type", "")).lower() == "dict":
+            # The pointer head scores the entities of the field it reads its action map from.
+            if enc_cfg.get("entities_from") not in (None, head_key):
+                raise ValueError(f"actor head key {head_key!r} differs from encoder entities_from "
+                                 f"{enc_cfg['entities_from']!r}")
+            enc_cfg = {**enc_cfg, "entities_from": head_key}
+        self.actor_torso = _Torso(spec, enc_cfg, actor.get("memory", memory))
         self.actor_head = build_actor_head(self.actor_torso.out_dim, self.actor_torso.entity_dim, spec,
                                            actor.get("head"))
-        self._entity_key = getattr(self.actor_torso.encoder, "entities_from", None)
+        self._entity_key = (getattr(self.actor_head, "key", None)
+                            or getattr(self.actor_torso.encoder, "entities_from", None))
 
         if critic == "default":
             critic = {"encoder": "shared", "heads": [{"type": "value"}]}

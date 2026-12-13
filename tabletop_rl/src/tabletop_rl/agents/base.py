@@ -54,6 +54,37 @@ class Agent(ABC):
         return copy.copy(self)
 
 
+class SeatAgent(Agent):
+    """One agent per seat behind a single name: plays ``agents[player]`` in seat
+    ``player`` (a checkpoint trained with a separate policy for each seat)."""
+
+    def __init__(self, agents: list[Agent], name: str = "") -> None:
+        self.agents = list(agents)
+        self.name = name
+        self.current = self.agents[0]
+
+    @property
+    def caps(self) -> AgentCaps:  # type: ignore[override]
+        return self.current.caps
+
+    def reset(self, player: int, spec: GameSpec, seed: int) -> None:
+        super().reset(player, spec, seed)
+        if not 0 <= player < len(self.agents):
+            raise ValueError(f"{self.name or 'this agent'} has policies for {len(self.agents)} seats, "
+                             f"not seat {player}")
+        self.current = self.agents[player]
+        self.current.reset(player, spec, seed)
+
+    def act(self, obs: Any, mask: np.ndarray, ctx: DecisionContext) -> int:
+        return self.current.act(obs, mask, ctx)
+
+    def action_probs(self, obs: Any, mask: np.ndarray, ctx: DecisionContext) -> Optional[np.ndarray]:
+        return self.agents[ctx.player].action_probs(obs, mask, ctx)
+
+    def copy(self) -> "SeatAgent":
+        return SeatAgent([a.copy() for a in self.agents], self.name)
+
+
 class BatchedAgent(Agent):
     caps: ClassVar[AgentCaps] = AgentCaps(batched=True)
 
