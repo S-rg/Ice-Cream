@@ -286,8 +286,17 @@ class PPOTrainer(GameLearner):
 
 @register_trainer("a2c")
 class A2CTrainer(PPOTrainer):
+    """One gradient step per small batch, no clipping. The defaults (small, frequent
+    batches, RMSprop, a larger entropy bonus) keep the policy from collapsing to
+    deterministic play early, which large batches and Adam tend to do."""
+
     algo_name = "a2c"
     objective = "a2c"
+
+    def __init__(self, make_game, num_envs: int = 16, rollout_steps: int = 8, lr: float = 7e-4,
+                 optimizer_type: str = "rmsprop", c_e: float = 0.05, **kw: Any) -> None:
+        super().__init__(make_game, num_envs=num_envs, rollout_steps=rollout_steps, lr=lr,
+                         optimizer_type=optimizer_type, c_e=c_e, **kw)
 
 
 @register_trainer("mappo")
