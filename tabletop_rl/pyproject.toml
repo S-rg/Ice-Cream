@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 openspiel = ["open_spiel>=1.4"]
 pettingzoo = ["pettingzoo>=1.24"]
+kaggle = ["kaggle>=2.2", "six"]          # kaggle 2.2.5 imports six without requiring it
 dev = ["pytest>=7.0.0"]
 
 [project.scripts]

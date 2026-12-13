@@ -8,6 +8,8 @@
     tabletop-rl inspect <checkpoint.pt>
     tabletop-rl league <league.yaml> [--rounds N]            population league of learners
     tabletop-rl league-report <run_dir>
+    tabletop-rl bench [--quick]                              throughput and GPU checks on this machine
+    tabletop-rl kaggle accounts|bench|submit|status|watch    train on Kaggle GPUs over several accounts
     tabletop-rl games | algos | agents                       what is registered
 
 Agent specs: ``random``, ``mcts:simulations=200``, ``ckpt:runs/x/final.pt``,
@@ -354,6 +356,10 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--workers", type=int, default=0, help="AlphaZero self-play workers to try (default: CPUs - 1)")
     b.set_defaults(func=lambda a: __import__("tabletop_rl.experiments.bench", fromlist=["run"]).run(
         a.device, a.quick, a.workers))
+
+    from . import kaggle
+    kaggle.add_parser(sub)
+    sub.choices["kaggle"].set_defaults(func=kaggle.main)
 
     for name, help_ in (("games", "Registered games"), ("algos", "Registered algorithms"),
                         ("agents", "Registered agents")):

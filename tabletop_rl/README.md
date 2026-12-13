@@ -46,16 +46,53 @@ Trainers use the GPU whenever torch can see one (`--device auto`, the default; `
 On CUDA they train and act in fp16 with loss scaling (`amp: auto` in an `algo:` block; `amp: false` turns it off).
 Checkpoints load on any device.
 
-In a Kaggle notebook with a GPU accelerator:
+### From your terminal, over one or more Kaggle accounts
+
+`tabletop-rl kaggle` drives Kaggle through the official `kaggle` CLI (`pip install "tabletop-rl[kaggle]"`). One-time setup per
+account: verify the phone number on Kaggle (GPUs need it), create a token under Settings -> API, then store it:
 
 ```bash
-!pip install -q /kaggle/input/<your-dataset>/tabletop_rl     # or from your git repository
-!tabletop-rl bench --quick                                    # check the GPU paths and see the throughput
+tabletop-rl kaggle add-account <kaggle-username>     # asks for the token; saved with mode 600
+tabletop-rl kaggle accounts                          # weekly GPU hours left on each account
+```
+
+Tokens live in `~/.config/tabletop-rl/kaggle-accounts/<username>/` (or `$TABLETOP_RL_KAGGLE_ACCOUNTS`), never in
+the repository. Then:
+
+```bash
+tabletop-rl kaggle bench --quick                                  # GPU checks and throughput (bench.txt)
+tabletop-rl kaggle submit kaggle/alphazero_connect4.yaml          # start a run
+tabletop-rl kaggle status                                         # all runs
+tabletop-rl kaggle watch alphazero-connect4-kaggle                # keep it going until max_steps
+```
+
+- **Choosing the account.** Each session goes to the account with the most GPU time left that is not already
+  running one of your runs (`--account` picks one). The session runs for 11.5 hours, or less if the account has
+  less time left. `watch` checks every 15 minutes. When a session ends, it downloads the outputs and starts the
+  next session, on whichever account has time then. If no account has time, it sleeps until the earliest weekly
+  refresh.
+- **What gets uploaded.** All uploads are private to the account.
+  - The package goes up as a wheel in the dataset `<user>/tabletop-rl-wheel`, only when the code has changed.
+  - Each session is a script kernel `<user>/tabletop-rl-<run>` with a T4 x2 GPU and Internet off.
+  - When a run continues, the last session's run directory goes up as `<user>/tabletop-rl-run-<run>`. That is
+    how a run moves between accounts.
+- **Local copies.** `runs/kaggle/<run>/` holds the session history (`job.json`) and the last session's outputs
+  (`output/<run>/`, with its checkpoints, `metrics.csv` and log). `tabletop-rl kaggle fetch <run>` downloads them
+  at any time.
+- Games and agents in your own modules (`my_pkg.games:MyGame`) must be in the wheel. Kernels have no Internet
+  and only the tabletop-rl wheel attached.
+
+### In a notebook
+
+```bash
+!pip install -q /kaggle/input/<dataset>/tabletop_rl-0.1.0-py3-none-any.whl --no-deps
+!tabletop-rl bench --quick
 !tabletop-rl train kaggle/alphazero_connect4.yaml --out /kaggle/working/az --max-hours 11.5
 ```
 
 Bundled configs can be named without a path (`kaggle/ppo_connect4.yaml`). Write runs to `/kaggle/working` so they
-survive the session. Checkpoints are written regularly; continue a run in a new session with `--resume`.
+survive the session, and continue them with `--resume`. Use the `tabletop-rl` command rather than Python cells.
+AlphaZero's self-play workers are separate processes and cannot import classes defined in a notebook.
 
 What makes it fast:
 
