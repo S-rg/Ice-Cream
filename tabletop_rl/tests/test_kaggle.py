@@ -78,8 +78,9 @@ def test_run_moves_between_accounts_until_done(fake):
     assert steps == sorted(steps) and steps[-1] >= 30000                  # each session continued the last
     assert all(s["resume"] for s in st["sessions"][1:])
     # The code went up once per account, not once per session.
-    assert sorted(p.parent.name for p in (sim / "datasets").rglob("tabletop_rl-*.whl")) == \
-        ["tabletop-rl-wheel", "tabletop-rl-wheel"]
+    for user in ("alice", "bob"):
+        wheels = sorted(p.name.split("-")[0] for p in (sim / "datasets" / user / "tabletop-rl-wheel").glob("*.whl"))
+        assert wheels == ["tabletop_games", "tabletop_rl"]
 
 
 def test_submit_refuses_to_clobber_a_run(fake):

@@ -1,5 +1,7 @@
-"""A game written outside the library: multi-pile Nim with random piles dealt in reset, 2+ players.
-Observation: Dict{piles: Entities with a pointer action map, me: Box}. Action 2*i + k takes k+1 from pile i."""
+"""Piles: multi-pile Nim for 2 or more players, with 2-4 random piles dealt at reset. Whoever takes the last
+object wins. Observation: Dict{piles: Entities with a pointer action map, me: Box}, so it exercises set
+encoders and pointer heads. Action 2*i + k takes k+1 objects from pile i."""
+
 from typing import Optional
 import numpy as np
 from tabletop_rl.core.game import TERMINAL, Game, GameSpec
@@ -66,8 +68,3 @@ class Piles(Game):
 
     def infostate_key(self, player):
         return f"{player}:{self.player}:{','.join(map(str, self.piles))}"
-
-
-
-def make_piles(**kw):
-    return Piles(**kw)

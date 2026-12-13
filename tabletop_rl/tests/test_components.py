@@ -8,19 +8,19 @@ import os
 import numpy as np
 import pytest
 
-from piles_game import make_piles
+from tabletop_games.piles import Piles
 from tabletop_rl.agents import build_agent
 from tabletop_rl.algos import build_trainer
 from tabletop_rl.arena import evaluate, exploitability
 from tabletop_rl.core.checks import check_game
 from tabletop_rl.core.registry import game_factory
 
-PILES3 = game_factory({"id": "piles_game:make_piles", "num_players": 3})
+PILES3 = game_factory({"id": "piles", "num_players": 3})
 
 
 def test_outside_game_conforms():
     check_game(PILES3)
-    check_game(lambda: make_piles(num_players=2))
+    check_game(lambda: Piles(num_players=2))
 
 
 @pytest.mark.parametrize("enc,mem,head,critic", list(itertools.product(
@@ -64,7 +64,7 @@ def test_per_seat_checkpoint_loads_as_one_agent(tmp_path, algo):
 
 def test_exploitability_refuses_chance_hidden_in_reset():
     with pytest.raises(ValueError, match="explicit chance"):
-        exploitability(lambda: make_piles(num_players=2), {})
+        exploitability(lambda: Piles(num_players=2), {})
 
 
 def test_minimax_is_perfect_on_tictactoe():
@@ -78,7 +78,7 @@ def test_minimax_is_perfect_on_tictactoe():
 
 @pytest.mark.parametrize("memory,solves", [("none", False), ("gru", True)])
 def test_recurrent_ppo_remembers(memory, solves):
-    from memory_game import Remember
+    from tabletop_games.remember import Remember
 
     tr = build_trainer({"name": "ppo", "num_envs": 16, "rollout_steps": 16, "lr": 1e-3}, Remember, seed=0,
                        model={"encoder": {"type": "mlp", "hidden": [32]}, "memory": {"type": memory}})

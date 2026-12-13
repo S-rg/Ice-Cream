@@ -250,10 +250,9 @@ def handle_league_report(args: argparse.Namespace) -> None:
 
 def handle_list(args: argparse.Namespace) -> None:
     if args.cmd == "games":
-        import tabletop_rl.games  # noqa: F401
-        from tabletop_rl.core.registry import GAME_REGISTRY
+        from tabletop_rl.core.registry import registered_games
 
-        names = sorted(GAME_REGISTRY)
+        names = registered_games()
         extra = "  (also: openspiel:<name>, pkg.module:factory)"
     elif args.cmd == "algos":
         from tabletop_rl.algos.registry import TRAINER_REGISTRY, trainer_class

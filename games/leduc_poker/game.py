@@ -16,7 +16,6 @@ from typing import Optional
 import numpy as np
 
 from tabletop_rl.core.game import CHANCE, TERMINAL, Game, GameSpec
-from tabletop_rl.core.registry import register_game
 from tabletop_rl.core.spaces import Box
 
 FOLD, CALL, RAISE = 0, 1, 2
@@ -25,7 +24,6 @@ MAX_RAISES = 2
 MAX_ROUND_ACTIONS = 2 * MAX_RAISES  # e.g. call, raise, raise, call
 
 
-@register_game("leduc_poker")
 class LeducPoker(Game):
     def __init__(self) -> None:
         hist = 2 * MAX_ROUND_ACTIONS * 3

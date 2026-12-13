@@ -1,4 +1,4 @@
-"""A one-player memory test: a bit is shown on the first move only and must be repeated
+"""Remember: a one-player memory test. a bit is shown on the first move only and must be repeated
 ``delay`` moves later. Without memory the best possible return is 0 (a coin flip)."""
 from typing import Optional
 

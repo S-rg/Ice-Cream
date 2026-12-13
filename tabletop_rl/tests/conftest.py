@@ -1,4 +1,6 @@
-import os
-import sys
+import importlib.util
 
-sys.path.insert(0, os.path.dirname(__file__))  # so tests can import piles_game
+import pytest
+
+if importlib.util.find_spec("tabletop_games") is None:
+    pytest.exit("The tests play the games in ../games: pip install -e games (from the repository root)", returncode=4)

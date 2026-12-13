@@ -3,7 +3,10 @@ import pytest
 
 from tabletop_rl.core import CHANCE, VecGame, capabilities_of, make, resolve_chance
 from tabletop_rl.core.checks import check_game
-from tabletop_rl.games import ConnectFour, KuhnPoker, LeducPoker, TicTacToe
+from tabletop_games.connect_four import ConnectFour
+from tabletop_games.kuhn_poker import KuhnPoker
+from tabletop_games.leduc_poker import LeducPoker
+from tabletop_games.tictactoe import TicTacToe
 
 GAMES = [
     ("tictactoe", {}),

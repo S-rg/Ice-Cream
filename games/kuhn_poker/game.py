@@ -15,13 +15,11 @@ from typing import Optional
 import numpy as np
 
 from tabletop_rl.core.game import CHANCE, TERMINAL, Game, GameSpec
-from tabletop_rl.core.registry import register_game
 from tabletop_rl.core.spaces import Box
 
 PASS, BET = 0, 1
 
 
-@register_game("kuhn_poker")
 class KuhnPoker(Game):
     def __init__(self, num_players: int = 2) -> None:
         if num_players < 2:

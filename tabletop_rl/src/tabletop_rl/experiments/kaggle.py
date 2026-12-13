@@ -13,7 +13,8 @@ each named after the Kaggle username and holding that account's ``access_token``
 Create New Token) or legacy ``kaggle.json``. ``tabletop-rl kaggle add-account USER`` creates one. Every
 ``kaggle`` CLI call runs with one account's credentials, so the accounts never mix.
 
-Each session uploads the code as a private dataset ``USER/tabletop-rl-wheel`` (only when the code changed) and
+Each session uploads wheels of tabletop-rl and the installed game packages (``games/``) as a private
+dataset ``USER/tabletop-rl-wheel`` (only when the code changed) and
 pushes a private script kernel ``USER/tabletop-rl-RUN`` with a GPU and no Internet. Continuing a run uploads the
 previous session's run directory as the private dataset ``USER/tabletop-rl-run-RUN``, so a run can move between
 accounts. Local state lives in ``runs/kaggle/RUN/``.
@@ -194,30 +195,63 @@ def slug(name: str) -> str:
 
 # ----------------------------------------------------------------------------- uploads
 
+def code_projects() -> list[Path]:
+    """Source folders to ship: tabletop-rl, and every installed package providing games by entry point
+    (``games/`` in this repository), each found as the nearest folder above its code with a pyproject.toml."""
+    import importlib.util
+
+    from ..core.registry import _entry_points
+
+    projects = [PKG_DIR.parents[1]]
+    for ep in _entry_points().values():
+        spec = importlib.util.find_spec(ep.value.split(":")[0].split(".")[0])
+        locs = list(spec.submodule_search_locations or []) if spec else []
+        for d in [Path(l).resolve() for l in locs][:1]:
+            for up in (d, *d.parents):
+                if (up / "pyproject.toml").exists():
+                    if up not in projects:
+                        projects.append(up)
+                    break
+    for p in projects:
+        if not (p / "pyproject.toml").exists():
+            raise KaggleError(f"{p} is not a source checkout; the Kaggle runner builds wheels from source "
+                              "(pip install -e tabletop_rl -e games)")
+    return projects
+
+
+_SKIP_NAMES = ("build", "dist", "__pycache__", ".pytest_cache", "runs", "tests")
+_SKIP = shutil.ignore_patterns(*_SKIP_NAMES, "*.egg-info")
+
+
+def _shipped(rel: Path) -> bool:
+    return not any(part in _SKIP_NAMES or part.endswith(".egg-info") for part in rel.parts)
+
+
 def source_hash() -> str:
     h = hashlib.sha256()
-    for p in sorted(PKG_DIR.rglob("*")):
-        if p.is_file() and "__pycache__" not in p.parts and p.suffix not in (".pyc",):
-            h.update(str(p.relative_to(PKG_DIR)).encode())
-            h.update(p.read_bytes())
+    for project in code_projects():
+        for p in sorted(project.rglob("*")):
+            rel = p.relative_to(project)
+            if p.is_file() and _shipped(rel) and p.suffix != ".pyc":
+                h.update(f"{project.name}/{rel}".encode())
+                h.update(p.read_bytes())
     return h.hexdigest()[:16]
 
 
-def build_wheel(dest: Path) -> Path:
-    project = PKG_DIR.parents[1]
-    if not (project / "pyproject.toml").exists():
-        raise KaggleError(f"{project} is not a source checkout of tabletop-rl; the Kaggle runner builds the wheel "
-                          "from the source (pip install -e tabletop_rl)")
-    with tempfile.TemporaryDirectory() as tmp:
-        # Build from a copy so no build/ or egg-info lands in the checkout.
-        src = Path(tmp) / "src"
-        shutil.copytree(project, src, ignore=shutil.ignore_patterns("build", "dist", "*.egg-info", "__pycache__",
-                                                                   ".pytest_cache", "runs", "tests"))
-        proc = subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "--no-build-isolation",
-                               "-w", str(dest), str(src)], capture_output=True, text=True)
-    if proc.returncode != 0:
-        raise KaggleError("building the wheel failed:\n" + proc.stdout + proc.stderr)
-    return next(dest.glob("tabletop_rl-*.whl"))
+def build_wheels(dest: Path) -> list[Path]:
+    wheels = []
+    for project in code_projects():
+        with tempfile.TemporaryDirectory() as tmp:
+            # Build from a copy so no build/ or egg-info lands in the checkout.
+            src = Path(tmp) / project.name
+            shutil.copytree(project, src, ignore=_SKIP)
+            before = set(dest.glob("*.whl"))
+            proc = subprocess.run([sys.executable, "-m", "pip", "wheel", "-q", "--no-deps", "--no-build-isolation",
+                                   "-w", str(dest), str(src)], capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise KaggleError(f"building the wheel of {project} failed:\n" + proc.stdout + proc.stderr)
+        wheels += sorted(set(dest.glob("*.whl")) - before)
+    return wheels
 
 
 def wait_dataset(acc: Account, ds: str, timeout: float = 900) -> None:
@@ -251,7 +285,8 @@ def upload_dataset(acc: Account, ds_slug: str, title: str, files: list[Path], no
 
 
 def ensure_wheel(acc: Account) -> str:
-    """Upload the current code to ``acc.user/tabletop-rl-wheel`` unless that account already has this version."""
+    """Upload wheels of tabletop-rl and the game packages to ``acc.user/tabletop-rl-wheel``, unless that
+    account already has this version of the code."""
     marker = acc.path / "uploaded_code.json"
     h = source_hash()
     ds = f"{acc.user}/tabletop-rl-wheel"
@@ -259,8 +294,7 @@ def ensure_wheel(acc: Account) -> str:
         print(f"  {ds} already holds this code")
         return ds
     with tempfile.TemporaryDirectory() as tmp:
-        wheel = build_wheel(Path(tmp))
-        upload_dataset(acc, "tabletop-rl-wheel", "tabletop-rl-wheel", [wheel], f"code {h}")
+        upload_dataset(acc, "tabletop-rl-wheel", "tabletop-rl-wheel", build_wheels(Path(tmp)), f"code {h}")
     marker.write_text(json.dumps({"hash": h, "at": _now()}))
     return ds
 

@@ -20,13 +20,27 @@ def register_game(name: str, factory: Callable[..., Game] | None = None):
     return deco(factory) if factory is not None else deco
 
 
+ENTRY_POINT_GROUP = "tabletop_rl.games"
+
+
+def _entry_points() -> dict[str, Any]:
+    """Games other packages register by name (``[project.entry-points."tabletop_rl.games"]``)."""
+    from importlib.metadata import entry_points
+
+    return {ep.name: ep for ep in entry_points(group=ENTRY_POINT_GROUP)}
+
+
+def registered_games() -> list[str]:
+    """Names usable as ``game:``: registered in this process or installed via entry points."""
+    return sorted(set(GAME_REGISTRY) | set(_entry_points()))
+
+
 def _resolve(name: str) -> Callable[..., Game]:
     if name in GAME_REGISTRY:
         return GAME_REGISTRY[name]
-    import tabletop_rl.games  # noqa: F401  (registers the bundled games)
-
-    if name in GAME_REGISTRY:
-        return GAME_REGISTRY[name]
+    ep = _entry_points().get(name)
+    if ep is not None:
+        return register_game(name, ep.load())
     if name.startswith("openspiel:"):
         from tabletop_rl.adapters.openspiel import OpenSpielGame
 
@@ -35,7 +49,8 @@ def _resolve(name: str) -> Callable[..., Game]:
     if ":" in name:
         mod, attr = name.split(":", 1)
         return getattr(importlib.import_module(mod), attr)
-    raise KeyError(f"Unknown game {name!r}. Registered: {sorted(GAME_REGISTRY)}; "
+    hint = "" if registered_games() else " (no games installed: pip install -e games, from the repository root)"
+    raise KeyError(f"Unknown game {name!r}. Registered: {registered_games()}{hint}; "
                    "or use 'package.module:factory' or 'openspiel:<game>'.")
 
 

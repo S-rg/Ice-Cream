@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tabletop-games"
+version = "0.1.0"
+description = "Game environments for tabletop-rl, one folder per game"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["tabletop-rl", "numpy>=1.24.0"]
+
+# This folder is the package `tabletop_games`; each subfolder is one game.
+[tool.setuptools]
+package-dir = {"tabletop_games" = "."}
+packages = [
+    "tabletop_games",
+    "tabletop_games.tictactoe",
+    "tabletop_games.connect_four",
+    "tabletop_games.kuhn_poker",
+    "tabletop_games.leduc_poker",
+    "tabletop_games.piles",
+    "tabletop_games.remember",
+]
+
+# Name -> game class, as tabletop-rl looks games up (`game: connect_four`, `tabletop-rl games`).
+[project.entry-points."tabletop_rl.games"]
+tictactoe = "tabletop_games.tictactoe:TicTacToe"
+connect_four = "tabletop_games.connect_four:ConnectFour"
+kuhn_poker = "tabletop_games.kuhn_poker:KuhnPoker"
+leduc_poker = "tabletop_games.leduc_poker:LeducPoker"
+piles = "tabletop_games.piles:Piles"
+remember = "tabletop_games.remember:Remember"

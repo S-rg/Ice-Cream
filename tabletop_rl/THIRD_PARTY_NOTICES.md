@@ -60,7 +60,7 @@ OpenSpiel is also used **as a library** (the optional `open_spiel` package, Apac
 EFG, and `src/tabletop_rl/adapters/openspiel.py` wraps any `pyspiel` game as a tabletop-rl game.
 
 Not adapted from RLCard or OpenSpiel, though inspired by their feature lists: the game protocol (`core/`), the
-reference games (`games/`), the per-seat collector (`rollout/`), the opponent providers and the population league
+games in the repository's `games/` folder, the per-seat collector (`rollout/`), the opponent providers and the population league
 (`opponents/`), the ratings (`arena/ratings.py`; the rating model follows Weng & Lin's published algorithm, with no
 code taken from `openskill`), exact exploitability (`arena/exploitability.py`), PPO, A2C, MAPPO, MCTS and AlphaZero
 (`search/`, `algos/alphazero.py`), tabular Q-learning, imitation learning and the minimax agent.

@@ -1,4 +1,4 @@
-"""Tic-tac-toe and Connect Four: small perfect-information board games."""
+"""Shared code for two-player grid games (tic-tac-toe, Connect Four)."""
 
 from __future__ import annotations
 
@@ -7,11 +7,10 @@ from typing import Optional
 import numpy as np
 
 from tabletop_rl.core.game import TERMINAL, Game, GameSpec
-from tabletop_rl.core.registry import register_game
 from tabletop_rl.core.spaces import Box
 
 
-class _BoardGame(Game):
+class BoardGame(Game):
     """Two players on a ``rows x cols`` grid; player 0 moves first."""
 
     rows: int
@@ -64,14 +63,14 @@ class _BoardGame(Game):
     def state_observation(self) -> np.ndarray:
         return self.observation(0).reshape(-1)
 
-    def clone(self) -> "_BoardGame":
+    def clone(self) -> "BoardGame":
         g = object.__new__(type(self))
         g.__dict__.update(self.__dict__)
         g.board = self.board.copy()
         g.history = list(self.history)
         return g
 
-    def determinize(self, player: int, rng: np.random.Generator) -> "_BoardGame":
+    def determinize(self, player: int, rng: np.random.Generator) -> "BoardGame":
         return self.clone()  # perfect information
 
     def infostate_key(self, player: int) -> str:
@@ -95,56 +94,3 @@ class _BoardGame(Game):
             if n >= self.win_length:
                 return True
         return False
-
-
-@register_game("tictactoe")
-class TicTacToe(_BoardGame):
-    rows = cols = 3
-    win_length = 3
-    name = "tictactoe"
-
-    def _num_actions(self) -> int:
-        return 9
-
-    def legal_mask(self) -> np.ndarray:
-        if self.is_terminal():
-            return np.zeros(9, dtype=bool)
-        return (self.board.reshape(-1) == -1)
-
-    def step(self, action: int) -> None:
-        r, c = divmod(int(action), 3)
-        if self.board[r, c] != -1 or self.is_terminal():
-            raise ValueError(f"Illegal move {action}")
-        self.board[r, c] = self.player
-        self.moves += 1
-        self.history.append(int(action))
-        if self._check_win(r, c):
-            self.winner = self.player
-        self.player = 1 - self.player
-
-
-@register_game("connect_four")
-class ConnectFour(_BoardGame):
-    rows, cols = 6, 7
-    win_length = 4
-    name = "connect_four"
-
-    def _num_actions(self) -> int:
-        return 7
-
-    def legal_mask(self) -> np.ndarray:
-        if self.is_terminal():
-            return np.zeros(7, dtype=bool)
-        return self.board[0] == -1
-
-    def step(self, action: int) -> None:
-        c = int(action)
-        if self.board[0, c] != -1 or self.is_terminal():
-            raise ValueError(f"Illegal move {action}")
-        r = self.rows - 1 - int(np.count_nonzero(self.board[:, c] != -1))  # lowest empty cell
-        self.board[r, c] = self.player
-        self.moves += 1
-        self.history.append(c)
-        if self._check_win(r, c):
-            self.winner = self.player
-        self.player = 1 - self.player

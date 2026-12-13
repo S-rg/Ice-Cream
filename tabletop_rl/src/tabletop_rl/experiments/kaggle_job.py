@@ -1,6 +1,6 @@
 """The script a Kaggle kernel runs (``tabletop-rl kaggle`` pushes it with a ``PARAMS = {...}`` line in front).
 
-It installs the tabletop-rl wheel from the attached dataset (Internet is off), restores the run directory
+It installs the tabletop-rl and game wheels from the attached dataset (Internet is off), restores the run directory
 from a ``run.tar`` when continuing a run, then runs ``tabletop-rl bench`` or ``tabletop-rl train`` into
 ``/kaggle/working``, whose contents Kaggle keeps as the kernel's output. Standard library only: it runs
 before the package is installed.
@@ -46,9 +46,10 @@ def main():
         wheel = find("tabletop_rl-*.whl")
         if wheel is None:
             sys.exit(f"no tabletop_rl wheel under {INPUT}: is the wheel dataset attached?")
+        wheels = sorted(glob.glob(os.path.join(os.path.dirname(wheel), "*.whl")))  # and the game packages
         # --no-deps: numpy, torch, PyYAML and tqdm come with Kaggle's image, and Internet is off.
-        if run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--no-index", wheel]) != 0:
-            sys.exit("installing the wheel failed")
+        if run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--no-index", *wheels]) != 0:
+            sys.exit("installing the wheels failed")
     run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"]) if _has("nvidia-smi") else None
     cli = [sys.executable, "-m", "tabletop_rl.experiments.run"]
 

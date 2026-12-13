@@ -7,6 +7,7 @@ opponents) is chosen in config.
 
 ```bash
 pip install ./tabletop_rl            # numpy, torch, pyyaml, tqdm
+pip install ./games                  # the game environments: tic-tac-toe, Connect Four, poker, ...
 pip install "./tabletop_rl[openspiel]"   # optional: OpenSpiel games and the OpenSpiel CFR solvers
 ```
 
@@ -72,20 +73,22 @@ tabletop-rl kaggle watch alphazero-connect4-kaggle                # keep it goin
   next session, on whichever account has time then. If no account has time, it sleeps until the earliest weekly
   refresh.
 - **What gets uploaded.** All uploads are private to the account.
-  - The package goes up as a wheel in the dataset `<user>/tabletop-rl-wheel`, only when the code has changed.
+  - The code goes up as wheels (tabletop-rl and `games/`) in the dataset `<user>/tabletop-rl-wheel`, only when
+    the code has changed.
   - Each session is a script kernel `<user>/tabletop-rl-<run>` with a T4 x2 GPU and Internet off.
   - When a run continues, the last session's run directory goes up as `<user>/tabletop-rl-run-<run>`. That is
     how a run moves between accounts.
 - **Local copies.** `runs/kaggle/<run>/` holds the session history (`job.json`) and the last session's outputs
   (`output/<run>/`, with its checkpoints, `metrics.csv` and log). `tabletop-rl kaggle fetch <run>` downloads them
   at any time.
-- Games and agents in your own modules (`my_pkg.games:MyGame`) must be in the wheel. Kernels have no Internet
-  and only the tabletop-rl wheel attached.
+- Kernels have no Internet. The runner ships wheels of tabletop-rl and of every package installed from source
+  that provides games through the `tabletop_rl.games` entry points (such as `games/`). A game or agent in any
+  other module (`my_pkg.mod:MyGame`) is not uploaded, so add it to `games/` instead.
 
 ### In a notebook
 
 ```bash
-!pip install -q /kaggle/input/<dataset>/tabletop_rl-0.1.0-py3-none-any.whl --no-deps
+!pip install -q --no-deps /kaggle/input/<dataset>/*.whl     # tabletop_rl and tabletop_games wheels
 !tabletop-rl bench --quick
 !tabletop-rl train kaggle/alphazero_connect4.yaml --out /kaggle/working/az --max-hours 11.5
 ```
@@ -199,8 +202,11 @@ Some features need optional methods. Algorithms check for them when they are bui
 `tabletop_rl.core.checks.check_game(MyGame)` plays random games and asserts the protocol holds. Defining and
 checking a game does not import torch.
 
-The bundled games (`tictactoe`, `connect_four`, `kuhn_poker` for 2 or more players, `leduc_poker`) are small
-references and test beds. `openspiel:<name>` wraps any sequential OpenSpiel game, and
+Games live outside the library, in the repository's `games/` folder (package `tabletop_games`), one folder per
+game: `tictactoe`, `connect_four`, `kuhn_poker` (2 or more players), `leduc_poker`, `piles` and `remember`. A
+package makes its games available by name through the `tabletop_rl.games` entry point group (see
+`games/pyproject.toml`); `register_game` does the same at runtime. The examples, configs and tests use these
+games. `openspiel:<name>` wraps any sequential OpenSpiel game, and
 `tabletop_rl.adapters.pettingzoo` wraps a PettingZoo AEC environment.
 
 ## Agents and evaluation
@@ -217,7 +223,6 @@ Agent specs are used everywhere an agent is accepted (`eval`, `tournament`, oppo
 
 ```
 core/         Game protocol, spaces, registry, conformance checks
-games/        reference games
 adapters/     OpenSpiel, PettingZoo
 nn/           encoders, memory, heads, ActorCritic, registry
 search/       MCTS (PUCT / UCT / Gumbel, chance, IS-MCTS / PIMC)
