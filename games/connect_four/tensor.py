@@ -31,11 +31,22 @@ class TensorConnectFour(TensorGame):
 
     def __init__(self) -> None:
         self._kernels: dict[torch.device, torch.Tensor] = {}
+        self._zobrist: dict[torch.device, torch.Tensor] = {}
 
     def _k(self, device: torch.device) -> torch.Tensor:
         if device not in self._kernels:
             self._kernels[device] = _win_kernels().to(device)
         return self._kernels[device]
+
+    def state_key(self, state):
+        """A 64-bit Zobrist hash of the board (which also fixes the player to move), for evaluation caches."""
+        dev = state["board"].device
+        if dev not in self._zobrist:
+            g = torch.Generator().manual_seed(4)
+            self._zobrist[dev] = torch.randint(-2**62, 2**62, (2, ROWS * COLS), generator=g).to(dev)
+        z = self._zobrist[dev]
+        board = state["board"].flatten(1)
+        return ((board == 0).long() * z[0]).sum(1) + ((board == 1).long() * z[1]).sum(1)  # wraps mod 2**64
 
     def init(self, batch, device):
         return {

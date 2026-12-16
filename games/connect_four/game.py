@@ -15,6 +15,11 @@ class ConnectFour(BoardGame):
     def _num_actions(self) -> int:
         return 7
 
+    def training_symmetries(self):
+        """Transforms of a batch of training examples into equally valid ones: the left-right mirror.
+        Each takes and returns ``(obs [B, 3, 6, 7], legal mask [B, 7], policy [B, 7])`` tensors."""
+        return [lambda obs, mask, policy: (obs.flip(-1), mask.flip(-1), policy.flip(-1))]
+
     def tensor_game(self):
         """The batched-tensor version, for search on the GPU."""
         from tabletop_games.connect_four.tensor import TensorConnectFour
