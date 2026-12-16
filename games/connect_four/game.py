@@ -15,6 +15,12 @@ class ConnectFour(BoardGame):
     def _num_actions(self) -> int:
         return 7
 
+    def tensor_game(self):
+        """The batched-tensor version, for search on the GPU."""
+        from tabletop_games.connect_four.tensor import TensorConnectFour
+
+        return TensorConnectFour()
+
     def legal_mask(self) -> np.ndarray:
         if self.is_terminal():
             return np.zeros(7, dtype=bool)
