@@ -18,6 +18,8 @@ GAMES = [
     ("leduc_poker", {}),
     ("piles", {"num_players": 3}),
     ("remember", {}),
+    ("splendor", {}),
+    ("splendor", {"num_players": 4}),
 ]
 
 

@@ -21,9 +21,13 @@ packages = [
     "tabletop_games.leduc_poker",
     "tabletop_games.piles",
     "tabletop_games.remember",
+    "tabletop_games.splendor",
     "tabletop_games.openspiel_env",
     "tabletop_games.pettingzoo_env",
 ]
+
+[tool.setuptools.package-data]
+"tabletop_games.splendor" = ["*.csv"]
 
 [project.optional-dependencies]
 openspiel = ["open_spiel>=1.4"]
@@ -38,6 +42,7 @@ kuhn_poker = "tabletop_games.kuhn_poker:KuhnPoker"
 leduc_poker = "tabletop_games.leduc_poker:LeducPoker"
 piles = "tabletop_games.piles:Piles"
 remember = "tabletop_games.remember:Remember"
+splendor = "tabletop_games.splendor:Splendor"
 # An adapter: "openspiel:<name>" builds OpenSpielGame("<name>", **kwargs) for any pyspiel game.
 openspiel = "tabletop_games.openspiel_env:OpenSpielGame"
 

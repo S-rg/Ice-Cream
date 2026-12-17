@@ -9,6 +9,7 @@ Game environments for [tabletop-rl](../tabletop_rl). Each folder is one game:
 | `kuhn_poker/` | Kuhn poker | 2 or more | hidden information, chance; known equilibrium |
 | `leduc_poker/` | Leduc poker | 2 | hidden information, chance, two betting rounds |
 | `piles/` | Multi-pile Nim with random deals | 2 or more | perfect information; `Entities` observation for set encoders and pointer heads |
+| `splendor/` | Engine-building card game: gems, three card tiers, reserving, nobles | 2 to 4 | hidden information (deck order, blind reserves); 72 actions; tensor version for GPU search |
 | `remember/` | Repeat a bit shown several moves earlier | 1 | tests recurrent memory |
 | `openspiel_env/` | Any sequential OpenSpiel game: `game: openspiel:<name>` | any | adapter; needs `open_spiel` |
 | `pettingzoo_env/` | A turn-based PettingZoo AEC environment (`PettingZooGame(env_fn)`) | any | adapter; needs `pettingzoo` |
