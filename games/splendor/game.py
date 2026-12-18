@@ -23,7 +23,14 @@ When a player reaches 15 points, the round is finished so that everyone has had 
 The most points wins; ties go to fewer purchased cards, and players still tied share the win. A game that
 reaches ``max_rounds`` rounds without a winner is a draw.
 
-Returns are zero-sum: with one winner it gets 1 and every other player ``-1 / (num_players - 1)``.
+Returns are zero-sum. With ``reward="win"`` (the default) one winner gets 1 and every other player
+``-1 / (num_players - 1)``; players sharing the win share its value. With ``reward="rank_points"`` each player
+gets ``rank_weight`` times a score for its finishing place (1 for first down to -1 for last, evenly spaced,
+averaged over tied places) plus ``1 - rank_weight`` times its points above the table's mean, over
+``win_points``. Places are ordered as the winner is: points, then fewer purchased cards. With the default
+``rank_weight=0.75`` a better place always outweighs any points margin (one place is worth 0.5, and no points
+margin reaches 0.5 / 0.25 * 15 = 30 points), so the winner still has the highest return; points only reward
+finishing well within a place. A game without a winner (``max_rounds`` reached) is 0 for everyone either way.
 
 Actions (72)
 ------------
@@ -76,9 +83,21 @@ SLOTS = 4
 MAX_RESERVED = 3
 MAX_TOKENS = 10
 MAX_NOBLES = 5
+REWARDS = ("win", "rank_points")
 CARD_FEATS = 1 + 3 + 5 + 1 + 5  # present, tier, bonus colour, points, cost
 PLAYER_FEATS = 6 + 5 + 1 + 1 + 1  # tokens, bonuses, points, reserved count, cards bought
 
+
+
+def rank_points(points: np.ndarray, bought: np.ndarray, win_points: int, rank_weight: float) -> np.ndarray:
+    """The ``rank_points`` returns of a finished game (see the module docstring)."""
+    n = len(points)
+    ahead = ((points[None, :] > points[:, None])
+             | ((points[None, :] == points[:, None]) & (bought[None, :] < bought[:, None]))).sum(1)
+    level = ((points[None, :] == points[:, None]) & (bought[None, :] == bought[:, None])).sum(1)
+    place = ahead + (level - 1) / 2.0  # 0 for first; tied players share the mean of their places
+    rank = 1.0 - 2.0 * place / (n - 1)
+    return rank_weight * rank + (1.0 - rank_weight) * (points - points.mean()) / win_points
 
 class Splendor(Game):
     def __init__(
@@ -88,10 +107,18 @@ class Splendor(Game):
         max_rounds: int = 100,
         cards: Optional[Sequence[Card]] = None,
         nobles: Optional[Sequence[Noble]] = None,
+        reward: str = "win",
+        rank_weight: float = 0.75,
     ) -> None:
         n = int(num_players)
         if not 2 <= n <= 4:
             raise ValueError("Splendor is for 2 to 4 players")
+        if reward not in REWARDS:
+            raise ValueError(f"reward must be one of {REWARDS}, not {reward!r}")
+        if not 0.0 <= rank_weight <= 1.0:
+            raise ValueError("rank_weight is between 0 and 1")
+        # Not in the spec's params: the reward changes no layout, so checkpoints play under either reward.
+        self.reward, self.rank_weight = reward, float(rank_weight)
         self.n = n
         self.win_points = int(win_points)
         self.max_rounds = int(max_rounds)
@@ -414,6 +441,10 @@ class Splendor(Game):
         w = self.winners()
         if not w:
             return r
+        if self.reward == "rank_points":
+            return rank_points(np.array(self.points, dtype=np.float64),
+                               np.array([len(b) for b in self.bought], dtype=np.float64),
+                               self.win_points, self.rank_weight).astype(np.float32)
         r[:] = -1.0 / (self.n - 1)
         r[w] = (self.n / len(w) - 1) / (self.n - 1)
         return r

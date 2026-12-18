@@ -50,6 +50,7 @@ class TensorSplendor(TensorGame):
     def __init__(self, game: Splendor) -> None:
         self.n = self.num_players = game.n  # with more than two, the search backs up a value per seat
         self.win_points, self.max_rounds = game.win_points, game.max_rounds
+        self.reward, self.rank_weight = game.reward, game.rank_weight
         self.gems_per_color, self.num_nobles = game.gems_per_color, game.num_nobles
         self.obs_shape = tuple(game.spec.obs_space.shape)
         self._np = {
@@ -198,6 +199,14 @@ class TensorSplendor(TensorGame):
         won = top & (bought == fewest)
         share = (n / won.sum(1, keepdim=True).clamp(min=1) - 1) / (n - 1)
         r = torch.where(won, share, torch.full_like(share, -1.0 / (n - 1)))
+        if self.reward == "rank_points":  # as Python's rank_points
+            p, c = pts.double(), bought.double()
+            ahead = ((p[:, None, :] > p[:, :, None]) | ((p[:, None, :] == p[:, :, None]) & (c[:, None, :] < c[:, :, None]))).sum(2)
+            level = ((p[:, None, :] == p[:, :, None]) & (c[:, None, :] == c[:, :, None])).sum(2)
+            place = ahead + (level - 1) / 2.0
+            rank = 1.0 - 2.0 * place / (n - 1)
+            r = (self.rank_weight * rank + (1.0 - self.rank_weight) * (p - p.mean(1, keepdim=True)) / self.win_points)
+            r = r.float()
         scored = state["ended"] & ~state["truncated"] & (best[:, 0] >= self.win_points)
         return torch.where(scored[:, None], r, torch.zeros_like(r)).float()
 

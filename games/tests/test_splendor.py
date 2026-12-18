@@ -246,3 +246,32 @@ def test_determinized_draws_cover_the_deck():
     top = g.decks[0][-1]
     g.step(RESERVE_DECK)  # the real game still draws its own top card
     assert g.reserved[0][0][0] == top
+
+
+def test_rank_points_reward():
+    from tabletop_games.splendor.game import rank_points
+
+    pts, cards = np.array([16.0, 12.0, 12.0, 5.0]), np.array([14.0, 10.0, 10.0, 6.0])
+    r = rank_points(pts, cards, 15, 0.75)
+    # Places 1, 2-3 shared, 4: rank scores 1, 0, 0, -1; points over the mean of 11.25, over 15.
+    assert np.allclose(r, 0.75 * np.array([1, 0, 0, -1]) + 0.25 * (pts - 11.25) / 15)
+    assert abs(r.sum()) < 1e-9 and r.argmax() == 0
+    # Ties on points go to fewer cards, as the winner is decided.
+    r = rank_points(np.array([15.0, 15.0, 3.0, 3.0]), np.array([12.0, 11.0, 4.0, 4.0]), 15, 0.75)
+    assert r[1] > r[0] > r[2] == r[3]
+    # A better place outweighs any points margin: a narrow winner beats a runner-up far ahead of the rest.
+    r = rank_points(np.array([15.0, 14.0, 0.0, 0.0]), np.array([20.0, 9.0, 0.0, 0.0]), 15, 0.75)
+    assert r[0] > r[1]
+
+
+def test_rank_points_games_play_and_score():
+    g = Splendor(4, reward="rank_points")
+    rng = np.random.default_rng(0)
+    g.reset(3)
+    while not g.is_terminal():
+        g.step(int(rng.choice(np.flatnonzero(g.legal_mask()))))
+    r = g.returns()
+    assert abs(r.sum()) < 1e-5 and set(np.flatnonzero(r == r.max())) == set(g.winners())
+    assert g.spec.spec_hash() == Splendor(4).spec.spec_hash()  # checkpoints play under either reward
+    with pytest.raises(ValueError):
+        Splendor(4, reward="points")

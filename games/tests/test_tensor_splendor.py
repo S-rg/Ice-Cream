@@ -8,19 +8,21 @@ from tabletop_games.splendor import Splendor
 from tabletop_games.splendor.game import NUM_ACTIONS
 
 
-def _random_games(n, count, seed, max_rounds=100):
+def _random_games(n, count, seed, max_rounds=100, reward="win"):
     games = []
     for i in range(count):
-        g = Splendor(n, max_rounds=max_rounds)
+        g = Splendor(n, max_rounds=max_rounds, reward=reward)
         g.reset(seed * 1000 + i)
         games.append(g)
     return games
 
 
-@pytest.mark.parametrize("n,max_rounds", [(2, 100), (3, 100), (4, 100), (2, 12), (4, 6)])
-def test_tensor_game_matches_python_rules(n, max_rounds):
+@pytest.mark.parametrize("n,max_rounds,reward", [(2, 100, "win"), (3, 100, "win"), (4, 100, "win"), (2, 12, "win"),
+                                                  (4, 6, "win"), (3, 100, "rank_points"), (4, 100, "rank_points"),
+                                                  (4, 6, "rank_points")])
+def test_tensor_game_matches_python_rules(n, max_rounds, reward):
     # Short games (max_rounds) end truncated, as draws.
-    games = _random_games(n, 64, n, max_rounds)
+    games = _random_games(n, 64, n, max_rounds, reward)
     tg = games[0].tensor_game()
     st = tg.from_games(games, "cpu")
     rng = np.random.default_rng(n)
